@@ -1,0 +1,108 @@
+{
+ "tamanho_px": [
+  3000,
+  2000
+ ],
+ "zonas": [
+  {
+   "zona": "fundo e cantos",
+   "serve_para": "vinheta, vazamento de luz, moldura, corte",
+   "caixa": [
+    0,
+    0,
+    3000,
+    2000
+   ]
+  },
+  {
+   "zona": "escala de cinzas",
+   "serve_para": "esmaecer, contraste, preto e branco do filme",
+   "caixa": [
+    140,
+    130,
+    2860,
+    280
+   ]
+  },
+  {
+   "zona": "degradê",
+   "serve_para": "faixas (banding), esmaecer suave",
+   "caixa": [
+    140,
+    290,
+    2860,
+    350
+   ]
+  },
+  {
+   "zona": "cinza liso",
+   "serve_para": "grão (tamanho, força, cor), poeira, arranhões",
+   "caixa": [
+    150,
+    430,
+    990,
+    970
+   ]
+  },
+  {
+   "zona": "grão em 3 brilhos",
+   "serve_para": "o grão nas sombras, no meio e nas luzes",
+   "caixa": [
+    160,
+    990,
+    940,
+    1160
+   ]
+  },
+  {
+   "zona": "luzes no escuro",
+   "serve_para": "halação, brilho (bloom), difusão, \"Analog Feel\"",
+   "caixa": [
+    1080,
+    420,
+    1980,
+    1180
+   ]
+  },
+  {
+   "zona": "nitidez",
+   "serve_para": "nitidez, desfoque, maciez, \"Analog Feel\"",
+   "caixa": [
+    2060,
+    420,
+    2860,
+    1180
+   ]
+  },
+  {
+   "zona": "ColorChecker",
+   "serve_para": "cor geral, pele, céu, folhagem (com o efeito ligado)",
+   "caixa": [
+    140,
+    1290,
+    752,
+    1698
+   ]
+  },
+  {
+   "zona": "arco-íris",
+   "serve_para": "saturação, cores que estouram, sangramento de cor",
+   "caixa": [
+    800,
+    1290,
+    2040,
+    1680
+   ]
+  },
+  {
+   "zona": "paisagem",
+   "serve_para": "ver o efeito numa cena (céu, sol, sombra)",
+   "caixa": [
+    2120,
+    1290,
+    2860,
+    1880
+   ]
+  }
+ ]
+}
