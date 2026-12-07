@@ -22,24 +22,24 @@ const LUZES = [
 
 const CATS = [{ id: 'filmes', n: 'Filmes' }, { id: 'receitas', n: 'Receitas' }, { id: 'minhas', n: 'Minhas' }];
 
-// receitas: um toque aplica filme + revelação + textura. Nomes clássicos (sem nomes de pessoas); a inspiração está
-// em pesquisa/receitas.md. Tudo continua ajustável depois.
+// receitas: um toque aplica filme + revelação + textura. Nomes clássicos (sem nomes de pessoas); o fotógrafo que
+// inspirou fica só na receita (insp), nunca no filme (pedido do usuário, 07/12/2026). Fontes em pesquisa/receitas.md. Tudo continua ajustável depois.
 const RECEITAS = [
-  { id: 'r_silver_puxado', g: 'Preto e branco', n: 'Silver 400 · Puxado', nota: 'P&B documental: puxado dois pontos, pretos densos, grão forte',
+  { id: 'r_silver_puxado', insp: 'Sebastião Salgado e Fan Ho', g: 'Preto e branco', n: 'Silver 400 · Puxado', nota: 'P&B documental: puxado dois pontos, pretos densos, grão forte',
     s: { filme: 'silver400', puxar: 2, grao: 0.55, graoTamanho: 1.3 } },
   { id: 'r_silver_noturno', g: 'Preto e branco', n: 'Silver 400 · Noturno', nota: 'Rua à noite em P&B cru: puxado ao máximo, contraste duro, grão áspero e grosso',
     s: { filme: 'silver400', puxar: 3, exposicao: -0.3, grao: 0.8, graoTamanho: 1.7, graoTipo: 'aspero' } },
-  { id: 'r_silver_epico', g: 'Preto e branco', n: 'Silver 400 · Épico', nota: 'P&B épico: céu queimado, entorno escuro, o assunto acende como na ampliação',
+  { id: 'r_silver_epico', insp: 'Sebastião Salgado', g: 'Preto e branco', n: 'Silver 400 · Épico', nota: 'P&B épico: céu queimado, entorno escuro, o assunto acende como na ampliação',
     s: { filme: 'silver400', puxar: 0.8, grao: 0.45, amplCeu: 0.7, pontos: [{ x: 0.5, y: 0.5, tam: 0.45, luz: 0.35, entorno: 0.5 }] } },
-  { id: 'r_silver_retrato', g: 'Preto e branco', n: 'Silver Portrait · Grão', nota: 'Retrato P&B com grão aparente e contraste macio',
+  { id: 'r_silver_retrato', insp: 'Peter Lindbergh', g: 'Preto e branco', n: 'Silver Portrait · Grão', nota: 'Retrato P&B com grão aparente e contraste macio',
     s: { filme: 'silverportrait', puxar: 0.8, grao: 0.5, graoTamanho: 1.15 } },
-  { id: 'r_portrait_claro', g: 'Cor', n: 'Portrait 160 · Claro', nota: 'Luz clara e etérea: superexposto, pastel, pele suave',
+  { id: 'r_portrait_claro', insp: 'Tim Walker', g: 'Cor', n: 'Portrait 160 · Claro', nota: 'Luz clara e etérea: superexposto, pastel, pele suave',
     s: { filme: 'portrait160', exposicao: 0.5, puxar: -0.5, grao: 0.18 } },
-  { id: 'r_portrait_puxado', g: 'Cor', n: 'Portrait 400 · Puxado', nota: 'Intimidade de flash e noite: cor quente, grão aparente',
+  { id: 'r_portrait_puxado', insp: 'Nan Goldin', g: 'Cor', n: 'Portrait 400 · Puxado', nota: 'Intimidade de flash e noite: cor quente, grão aparente',
     s: { filme: 'portrait400', puxar: 1.5, grao: 0.45, cenaTemp: 0.1 } },
-  { id: 'r_chrome_rua', g: 'Cor', n: 'Chrome 64 · Rua', nota: 'Rua em cor: luz dura, vermelhos quentes, sombras que contam história',
+  { id: 'r_chrome_rua', insp: 'Alex Webb e Steve McCurry', g: 'Cor', n: 'Chrome 64 · Rua', nota: 'Rua em cor: luz dura, vermelhos quentes, sombras que contam história',
     s: { filme: 'chrome64', puxar: 0.5, grao: 0.28, poeira: 0.18 } },
-  { id: 'r_chrome_vencido', g: 'Cor', n: 'Chrome 64 · Vencido', nota: 'Cor de rua silenciosa: cromo vencido, cor contida e véu macio',
+  { id: 'r_chrome_vencido', insp: 'Saul Leiter', g: 'Cor', n: 'Chrome 64 · Vencido', nota: 'Cor de rua silenciosa: cromo vencido, cor contida e véu macio',
     s: { filme: 'chrome64', vencido: 0.45, grao: 0.32, poeira: 0.22 } },
   { id: 'r_chrome_chuva', g: 'Cor', n: 'Chrome 64 · Chuva', nota: 'Cor suave, quase pintada: cromo um pouco vencido, luz difusa, grão colorido',
     s: { filme: 'chrome64', vencido: 0.3, exposicao: 0.2, difusao: 0.35, grao: 0.3, graoTipo: 'colorido' } },
@@ -47,7 +47,7 @@ const RECEITAS = [
     s: { filme: 'gold200', exposicao: 0.35, difusao: 0.25, halacao: 0.15, grao: 0.3 } },
   { id: 'r_portrait800_cidade', g: 'Noite e flash', n: 'Portrait 800 · Cidade', nota: 'Noite na cidade em cor: puxado, quente e denso, grão colorido',
     s: { filme: 'portrait800', puxar: 1.3, grao: 0.5, graoTipo: 'colorido', halacao: 0.2 } },
-  { id: 'r_tungsten_noite', g: 'Noite e flash', n: 'Tungsten 800 · Noite', nota: 'Noite de cinema puxada: halo forte nas luzes, grão de filme rápido',
+  { id: 'r_tungsten_noite', insp: 'Todd Hido', g: 'Noite e flash', n: 'Tungsten 800 · Noite', nota: 'Noite de cinema puxada: halo forte nas luzes, grão de filme rápido',
     s: { filme: 'tungsten800', puxar: 1, halacao: 0.6, grao: 0.45 } },
   { id: 'r_gold_flash', g: 'Noite e flash', n: 'Gold 200 · Flash', nota: 'Festa dos anos 90: flash direto, fundo escuro, cor quente de filme comum',
     s: { filme: 'gold200', flash: 0.75, flashEstilo: 'anos90', grao: 0.35, graoTipo: 'colorido' } },
@@ -63,7 +63,7 @@ function aplicaReceita(r) {
   const rs = { ...r.s }; if (rs.pontos && (s.pontos || []).length) delete rs.pontos;   // os pontos que você já pôs nesta foto ficam
   Object.assign(s, rs); s.receita = r.id;
   R.setFilm(filmeAtual()); montaFaixa(); sincroniza(); desenha(); memoriza();
-  if (celular()) aviso(r.nota, { titulo: r.n, sub: f ? 'filme ' + f.meta.nome : '' });
+  if (celular()) aviso(r.nota, { titulo: r.n, sub: [r.insp ? 'inspirada em ' + r.insp : '', f ? 'filme ' + f.meta.nome : ''].filter(Boolean).join(' · ') });
 }
 
 // ------------------------------------------------------------ estado da edição
@@ -242,7 +242,7 @@ function fichaFilme(id) {
 function fichaReceita(r) {
   const f = filmes.find((x) => x.meta.id === r.s.filme);
   folha(`<div class="ficha"><h3>${esc(r.n)}</h3><p class="alma">${esc(r.nota)}</p>
-    <dl><dt>Filme</dt><dd>${esc(f?.meta.nome || 'Digital')}</dd></dl>
+    <dl>${r.insp ? `<dt>Inspirada em</dt><dd>${esc(r.insp)}</dd>` : ''}<dt>Filme</dt><dd>${esc(f?.meta.nome || 'Digital')}</dd></dl>
     <div class="botoes"><button class="fecha">Fechar</button><button class="pri">Usar esta receita</button></div></div>`);
   folhaEl.querySelector('.fecha').onclick = fechaFolha;
   folhaEl.querySelector('.pri').onclick = () => { fechaFolha(); aplicaReceita(r); };

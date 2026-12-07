@@ -66,7 +66,7 @@ FILMES = [
     dict(id='portrait400', nome='Portrait 400', inspirado='Kodak Portra 400', base='kp400', grao=0.22,
          nota='luz dourada, pele que brilha, verdes frescos', luzes=0.4, calor=[1.08, 1.0, 0.88], contraste=1.16, preto=0.02, branco=0.985, sat=0.98, expo=0.45,
          faixas=[(55, 3, 1.15, 22), (120, 17, 0.95, 28), (250, -6, 0.95, 30)], sombra=(1, -1), luz=(3, 14)),
-    dict(id='portrait160', nome='Portrait 160', inspirado='Kodak Portra 160 e na cor de Peter Lindbergh', base='kp160', grao=0.18,
+    dict(id='portrait160', nome='Portrait 160', inspirado='Kodak Portra 160', base='kp160', grao=0.18,
          nota='retrato íntimo: cor macia, pele natural, luzes cremosas', luzes=0.2, calor=[1.03, 1.0, 0.96], contraste=0.92, preto=0.035, branco=0.97, sat=1.12, expo=0.35,
          faixas=[(45, 13, 1.08, 22), (125, 18, 0.9, 28), (250, -4, 0.85, 30)], sombra=(1, 0), luz=(2, 6)),
     # 19/11/2026: três filmes novos, cada um com uma situação que não tinha dono (pesquisa/filmes_finais.md)
@@ -76,7 +76,7 @@ FILMES = [
     dict(id='gold200', nome='Gold 200', inspirado='Kodak Gold 200', base='kg200', grao=0.26,
          nota='álbum de família: sol amarelo, pretos lavados, verdes amarelados', luzes=0.32, calor=[1.06, 1.04, 0.8], contraste=0.98, preto=0.07, branco=0.97, sat=0.92, expo=0.4,
          faixas=[(70, -8, 1.35, 22), (45, 4, 1.06, 18), (120, -10, 0.88, 30), (240, -12, 0.72, 32)], sombra=(2, 9), luz=(-2, 18)),
-    dict(id='editorial100', nome='Editorial 100', inspirado='Kodak Ektachrome E100 e na cor de Steven Meisel', base='ka100', grao=0.12,
+    dict(id='editorial100', nome='Editorial 100', inspirado='Kodak Ektachrome E100', base='ka100', grao=0.12,
          nota='retrato de revista: pele luminosa, pretos profundos, cor controlada', luzes=0.4, calor=[1.0, 1.0, 1.0], contraste=1.34, preto=0.0, branco=0.99, sat=1.05, expo=0.1,
          faixas=[(45, 3, 0.92, 20), (15, -3, 1.2, 18), (250, -6, 1.15, 30), (130, -4, 0.9, 30)], sombra=(0, -3), luz=(2, 6)),
     dict(id='chrome100', nome='Chrome 100', inspirado='Kodak Ektar 100', base='ke100', grao=0.12,
@@ -85,7 +85,7 @@ FILMES = [
     dict(id='vivid50', nome='Vivid 50', inspirado='Fujichrome Velvia 50 (sobre a base do cromo E100)', base='ka100', grao=0.1,
          nota='paisagem: verdes esmeralda, azuis profundos, cor intensa', luzes=0.2, calor=[1.03, 1.0, 0.97], contraste=1.5, preto=0.0, branco=1.0, sat=1.48,
          faixas=[(135, -14, 1.5, 32), (230, 8, 1.35, 30), (20, 2, 1.25, 14), (60, -6, 1.2, 20), (320, 8, 1.3, 30)], sombra=(7, -6), luz=(2, 2)),
-    dict(id='chrome64', nome='Chrome 64', inspirado='Kodak Kodachrome 64 e na fotografia de rua em cor', base='kp400', grao=0.2,
+    dict(id='chrome64', nome='Chrome 64', inspirado='Kodak Kodachrome 64', base='kp400', grao=0.2,
          nota='rua em cor: vermelhos quentes, sombras densas, luz que conta história', luzes=0.35, calor=[1.06, 1.0, 0.9], contraste=1.38, preto=0.0, branco=0.985, sat=0.98,
          faixas=[(22, 0, 1.15, 10), (50, 4, 0.82, 16), (65, -4, 0.9, 18), (130, -14, 0.75, 30), (250, 6, 1.05, 30)], sombra=(1, -3), luz=(3, 11)),
     dict(id='pro400', nome='Pro 400', inspirado='Fuji Pro 400H', base='kp160', grao=0.18,
@@ -96,7 +96,7 @@ FILMES = [
          faixas=[(60, -10, 1.2, 25), (250, -14, 1.2, 35), (130, 25, 0.8, 35)], sombra=(-13, -15), luz=(9, 15)),
     dict(id='silver400', nome='Silver 400', inspirado='Kodak Tri-X 400 com filtro laranja', base='kx400.laranja', grao=0.40,
          nota='preto e branco épico: pretos profundos, céus dramáticos', pb=True, contraste=1.45, preto=0.0, branco=1.0, piv=0.42),
-    dict(id='silverportrait', nome='Silver Portrait', inspirado='retrato P&B de Peter Lindbergh', base='lb', grao=0.25,
+    dict(id='silverportrait', nome='Silver Portrait', inspirado='Fujifilm Acros com filtro verde', base='lb', grao=0.25,
          nota='preto e branco íntimo: pele luminosa, contraste macio', pb=True),
 ]
 
