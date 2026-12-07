@@ -21,51 +21,13 @@ const LUZES = [
   { id: '8', n: 'Névoa quente', nota: 'Véu macio e quente entrando por um canto; tira o contraste' },
 ];
 
-const CATS = [{ id: 'filmes', n: 'Filmes' }, { id: 'receitas', n: 'Receitas' }, { id: 'minhas', n: 'Minhas' }];
+// 08/12/2026: as receitas prontas saíram; "Receitas" é a biblioteca de cada pessoa (salvas no Revela ou importadas)
+const CATS = [{ id: 'filmes', n: 'Filmes' }, { id: 'minhas', n: 'Receitas' }];
 
 // receitas: um toque aplica filme + revelação + textura. Nomes clássicos (sem nomes de pessoas); as inspirações ficam
 // só na pesquisa (pesquisa/receitas.md), não na tela. Tudo continua ajustável depois. Tudo continua ajustável depois.
-const RECEITAS = [
-  { id: 'r_silver_puxado', g: 'Preto e branco', n: 'Silver 400 · Puxado', nota: 'P&B documental: puxado dois pontos, pretos densos, grão forte',
-    s: { filme: 'silver400', puxar: 2, grao: 0.55, graoTamanho: 1.3 } },
-  { id: 'r_silver_noturno', g: 'Preto e branco', n: 'Silver 400 · Noturno', nota: 'Rua à noite em P&B cru: puxado ao máximo, contraste duro, grão áspero e grosso',
-    s: { filme: 'silver400', puxar: 3, exposicao: -0.3, grao: 0.8, graoTamanho: 1.7, graoTipo: 'aspero' } },
-  { id: 'r_silver_epico', g: 'Preto e branco', n: 'Silver 400 · Épico', nota: 'P&B épico: céu queimado, entorno escuro, o assunto acende como na ampliação',
-    s: { filme: 'silver400', puxar: 0.8, grao: 0.45, amplCeu: 0.7, pontos: [{ x: 0.5, y: 0.5, tam: 0.45, luz: 0.35, entorno: 0.5 }] } },
-  { id: 'r_silver_retrato', g: 'Preto e branco', n: 'Silver Portrait · Grão', nota: 'Retrato P&B com grão aparente e contraste macio',
-    s: { filme: 'silverportrait', puxar: 0.8, grao: 0.5, graoTamanho: 1.15 } },
-  { id: 'r_portrait_claro', g: 'Cor', n: 'Portrait 160 · Claro', nota: 'Luz clara e etérea: superexposto, pastel, pele suave',
-    s: { filme: 'portrait160', exposicao: 0.5, puxar: -0.5, grao: 0.18 } },
-  { id: 'r_portrait_puxado', g: 'Cor', n: 'Portrait 400 · Puxado', nota: 'Intimidade de flash e noite: cor quente, grão aparente',
-    s: { filme: 'portrait400', puxar: 1.5, grao: 0.45, cenaTemp: 0.1 } },
-  { id: 'r_chrome_rua', g: 'Cor', n: 'Chrome 64 · Rua', nota: 'Rua em cor: luz dura, vermelhos quentes, sombras que contam história',
-    s: { filme: 'chrome64', puxar: 0.5, grao: 0.28, poeira: 0.18 } },
-  { id: 'r_chrome_vencido', g: 'Cor', n: 'Chrome 64 · Vencido', nota: 'Cor de rua silenciosa: cromo vencido, cor contida e véu macio',
-    s: { filme: 'chrome64', vencido: 0.45, grao: 0.32, poeira: 0.22 } },
-  { id: 'r_chrome_chuva', g: 'Cor', n: 'Chrome 64 · Chuva', nota: 'Cor suave, quase pintada: cromo um pouco vencido, luz difusa, grão colorido',
-    s: { filme: 'chrome64', vencido: 0.3, exposicao: 0.2, difusao: 0.35, grao: 0.3, graoTipo: 'colorido' } },
-  { id: 'r_gold_tarde', g: 'Cor', n: 'Gold 200 · Fim de tarde', nota: 'Sol baixo de verão: um pouco superexposto, luz que se espalha',
-    s: { filme: 'gold200', exposicao: 0.35, difusao: 0.25, halacao: 0.15, grao: 0.3 } },
-  { id: 'r_portrait800_cidade', g: 'Noite e flash', n: 'Portrait 800 · Cidade', nota: 'Noite na cidade em cor: puxado, quente e denso, grão colorido',
-    s: { filme: 'portrait800', puxar: 1.3, grao: 0.5, graoTipo: 'colorido', halacao: 0.2 } },
-  { id: 'r_tungsten_noite', g: 'Noite e flash', n: 'Tungsten 800 · Noite', nota: 'Noite de cinema puxada: halo forte nas luzes, grão de filme rápido',
-    s: { filme: 'tungsten800', puxar: 1, halacao: 0.6, grao: 0.45 } },
-  { id: 'r_gold_flash', g: 'Noite e flash', n: 'Gold 200 · Flash', nota: 'Festa dos anos 90: flash direto, fundo escuro, cor quente de filme comum',
-    s: { filme: 'gold200', flash: 0.75, flashEstilo: 'anos90', grao: 0.35, graoTipo: 'colorido' } },
-  { id: 'r_portrait_compacta', g: 'Noite e flash', n: 'Portrait 400 · Compacta', nota: 'Flash de compacta digital: luz fria e limpa, pele brilhante, fundo que cai',
-    s: { filme: 'portrait400', flash: 0.7, flashEstilo: 'digital', grao: 0.2 } },
-];
 // campos que uma receita controla (voltam ao padrão quando a receita não diz nada sobre eles)
 const DA_RECEITA = ['variacao', 'analogico', 'lenteAntiga', 'puxar', 'vencido', 'poeira', 'luzVazada', 'cenaTemp', 'cenaMatiz', 'exposicao', 'graoTipo', 'difusao', 'flash', 'flashEstilo', 'amplCeu'];
-function aplicaReceita(r) {
-  const f = filmes.find((x) => x.meta.id === r.s.filme), a = f?.meta.analogico || {};
-  for (const k of DA_RECEITA) s[k] = PADRAO[k];
-  s.grao = a.grao ?? 0; s.graoTamanho = a.grao_tamanho ?? 1; s.halacao = a.halacao ?? 0;
-  const rs = { ...r.s }; if (rs.pontos && (s.pontos || []).length) delete rs.pontos;   // os pontos que você já pôs nesta foto ficam
-  Object.assign(s, rs); s.receita = r.id;
-  R.setFilm(filmeAtual()); montaFaixa(); sincroniza(); desenha(); memoriza();
-  if (celular()) aviso(r.nota, { titulo: r.n });   // só o nome e uma característica rápida (pedido do usuário, 07/12/2026)
-}
 
 // ------------------------------------------------------------ estado da edição
 const PADRAO = {
@@ -179,17 +141,6 @@ function montaFaixa() {
       b.onclick = () => aplicaMinha(m); toqueLongo(b, () => fichaMinha(m)); fx.append(b);
     }
     extra('⧉', 'Importar', () => colarCodigo());
-  } else if (catAtual === 'receitas') {
-    let g = null;
-    for (const r of RECEITAS) {
-      if (r.g !== g) g = r.g;   // as receitas seguem em família (P&B, cor, noite), sem rótulo solto na faixa
-      const f = filmes.find((x) => x.meta.id === r.s.filme);
-      const b = document.createElement('button'); b.className = 'film' + (s.receita === r.id ? ' on' : '');
-      const c = document.createElement('canvas'); c.width = c.height = 148;
-      if (foto) miniatura(c, f, r.s); else c.className = 'ph';
-      const n = document.createElement('span'); n.textContent = r.n; b.append(c, n);
-      b.onclick = () => aplicaReceita(r); toqueLongo(b, () => fichaReceita(r)); fx.append(b);
-    }
   } else {
     item('none', 'Digital', (c) => miniatura(c, null));
     for (const f of filmes) item(f.meta.id, f.meta.nome, (c) => miniatura(c, f));
@@ -239,14 +190,6 @@ function fichaFilme(id) {
     <div class="botoes"><button class="fecha">Fechar</button><button class="pri">Usar este filme</button></div></div>`);
   folhaEl.querySelector('.fecha').onclick = fechaFolha;
   folhaEl.querySelector('.pri').onclick = () => { fechaFolha(); escolheFilme(id); };
-}
-function fichaReceita(r) {
-  const f = filmes.find((x) => x.meta.id === r.s.filme);
-  folha(`<div class="ficha"><h3>${esc(r.n)}</h3><p class="alma">${esc(r.nota)}</p>
-    <dl><dt>Filme</dt><dd>${esc(f?.meta.nome || 'Digital')}</dd></dl>
-    <div class="botoes"><button class="fecha">Fechar</button><button class="pri">Usar esta receita</button></div></div>`);
-  folhaEl.querySelector('.fecha').onclick = fechaFolha;
-  folhaEl.querySelector('.pri').onclick = () => { fechaFolha(); aplicaReceita(r); };
 }
 
 // ------------------------------------------------------------ minhas receitas: guardadas no aparelho (sem conta, sem internet)
@@ -374,8 +317,8 @@ function miniatura(c, f, extra = null) {
 
 function atualizaNota() {
   const f = filmeAtual();
-  const rc = RECEITAS.find((r) => r.id === s.receita) || (catAtual === 'minhas' && String(s.receita).startsWith('m_') ? { nota: 'Minha receita: ' + (lerMinhas().find((m) => 'm_' + m.id === s.receita)?.n || '') } : null);
-  if (rc && (catAtual === 'receitas' || catAtual === 'minhas')) { $('nota').textContent = rc.nota; return; }
+  const rc = catAtual === 'minhas' && String(s.receita).startsWith('m_') ? { nota: 'Receita: ' + (lerMinhas().find((m) => 'm_' + m.id === s.receita)?.n || '') } : null;
+  if (rc) { $('nota').textContent = rc.nota; return; }
   $('nota').textContent = f ? `${f.meta.nota} · inspirado no ${f.meta.inspirado}` : 'Sem filme: a foto como saiu da câmera.';
 }
 
