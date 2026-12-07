@@ -480,6 +480,19 @@
     background: var(--cartao, var(--raise)); color: var(--text); border-radius: 14px; padding: 9px 9px 9px 16px; font-size: 13px; box-shadow: 0 8px 30px #0006; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
   #feito.on { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
   #feito button { flex: none; background: var(--seg); color: #fff; border-radius: 10px; padding: 8px 12px; font-family: var(--cond); font-weight: 600; font-size: 13.5px; letter-spacing: .04em; text-transform: uppercase; }
+  /* ================= Painel (55.1, 09/12/2026) =================
+     As linhas que rolam de lado esmaecem nas pontas (há mais para o lado; nada parece cortado) e, com uma barra só,
+     ela fica no meio do espaço que sobra. A altura do painel não muda: a foto não pula. */
+  @media (max-width: 899px) {
+    .ferramentas, .subs { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%); }
+    .conteudo { display: flex; flex-direction: column; }
+    #p-ajustes.on, #p-analogico.on { display: flex; flex-direction: column; flex: 1 1 auto; }
+    #p-ajustes > .ferramentas, #p-analogico > .ferramentas { flex: none; }
+    #p-ajustes > .grupo.on, #p-analogico > .grupo.on { flex: 1 0 auto; display: flex; flex-direction: column; }
+    #p-ajustes > .grupo.on > .subs, #p-analogico > .grupo.on > .subs { margin-bottom: auto; flex: none; }
+    #p-ajustes > .grupo.on::after, #p-analogico > .grupo.on::after { content: ''; margin-top: auto; }
+    #p-ajustes > .grupo:not(.com-sub).on::before, #p-analogico > .grupo:not(.com-sub).on::before { content: ''; margin-bottom: auto; }
+  }
 </style>
 </head>
 <body>
@@ -504,7 +517,7 @@
     <h1>Revela</h1>
     <p>Sua foto digital, revelada em filme.</p>
     <button id="bAbrir2">Abrir uma foto</button>
-    <small class="credito">elaborado por <b>@doliriovilela</b><br>inspirado em filmes reais · <span class="versao">versão 55 · 09/12/2026</span></small>
+    <small class="credito">elaborado por <b>@doliriovilela</b><br>inspirado em filmes reais · <span class="versao">versão 55.1 · 09/12/2026</span></small>
   </div>
   <div id="selo">ORIGINAL</div>
   <div id="aviso"></div>

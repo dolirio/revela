@@ -1,3 +1,9 @@
+# Revela · versão 55.1 (09/12/2026)
+
+55.1: nas linhas de ferramentas que rolam de lado, as pontas esmaecem e o item escolhido vai para o meio (nada fica cortado, como o "ILHO" do Brilho). Com uma barra só, ela fica no meio do painel em vez de colada em cima.
+
+---
+
 # Revela · versão 55 (09/12/2026)
 
 55: abertura nova (luz vermelha de laboratório atrás do ícone e o crédito "elaborado por @doliriovilela · inspirado em filmes reais"). Exportar refeito: nova cópia ou substituir o original (só no computador, em JPEG e PNG), tamanho (Original, 4096, 2048), formato, "Manter data e câmera" (nunca a localização), nome "foto_revela.jpg", escolhas lembradas e "Abrir a próxima" depois de salvar. Atmosfera mostra Força e Halação; Difusão e Esmaecer ficam em "Ajuste fino". Receitas importadas com selo de origem (LR, FUJI, REVELA). Dicas novas (segurar o desfazer refaz; toque duplo zera a barra). Teclado no computador: Ctrl+Z, Ctrl+Shift+Z, Ctrl+O, Ctrl+S, espaço (original), setas (filmes). Troca de filme mais rápida.

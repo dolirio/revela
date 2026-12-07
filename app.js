@@ -796,13 +796,19 @@ function padraoDe(k) {
   return PADRAO[k] ?? 0;
 }
 function mudou(g) { return g.muda ? g.muda() : g.el.some((k) => k[0] !== '#' && Math.abs((s[k] ?? 0) - padraoDe(k)) > 1e-6); }
+// (55.1) a linha que rola de lado deixa o escolhido no meio: nada fica cortado na ponta
+function centraliza(b) {
+  const bar = b?.parentElement; if (!bar || bar.scrollWidth <= bar.clientWidth) return;
+  const r = b.getBoundingClientRect(), rb = bar.getBoundingClientRect(); if (!r.width) return;
+  bar.scrollTo({ left: bar.scrollLeft + (r.left - rb.left) - (bar.clientWidth - r.width) / 2, behavior: pronto ? 'smooth' : 'auto' });
+}
 function mostraGrupo(pag, id) {
   if (pronto && foto && ['seletivo', 'flash', 'curvas'].includes(id) && !pc.matches) setTimeout(() => dica(id), 400);
   grupoAtivo[pag] = id;
   const p = $(pag);
   p.querySelectorAll('.grupo').forEach((g) => g.classList.toggle('on', g.dataset.g === id));
   p.querySelectorAll('.ferramentas button').forEach((b) => b.classList.toggle('on', b.dataset.g === id));
-  const b = p.querySelector(`.ferramentas button[data-g="${id}"]`); if (b && b.parentElement.scrollWidth > b.parentElement.clientWidth) b.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  centraliza(p.querySelector(`.ferramentas button[data-g="${id}"]`));
   if (typeof atualizaModos === 'function') atualizaModos();
 }
 for (const [pag, grupos] of Object.entries(GRUPOS)) {
@@ -818,7 +824,7 @@ for (const [pag, grupos] of Object.entries(GRUPOS)) {
         if (k[0] === '#') continue;
         const c = $('r_' + k).parentElement, sb = document.createElement('button');
         sb.dataset.k = k; sb.textContent = c.querySelector('label').textContent;
-        sb.onclick = () => { subAtivo[g.id] = k; w.querySelectorAll('.subs button').forEach((x) => x.classList.toggle('on', x === sb)); w.querySelectorAll(':scope > .ctl').forEach((x) => x.classList.toggle('on', x === c)); if (k === 'amplCeu' && pronto && foto && !pc.matches) setTimeout(() => dica('ceu'), 400); if (typeof atualizaModos === 'function') atualizaModos(); if (typeof posicionaMira === 'function' && pronto) posicionaMira(); };
+        sb.onclick = () => { subAtivo[g.id] = k; centraliza(sb); w.querySelectorAll('.subs button').forEach((x) => x.classList.toggle('on', x === sb)); w.querySelectorAll(':scope > .ctl').forEach((x) => x.classList.toggle('on', x === c)); if (k === 'amplCeu' && pronto && foto && !pc.matches) setTimeout(() => dica('ceu'), 400); if (typeof atualizaModos === 'function') atualizaModos(); if (typeof posicionaMira === 'function' && pronto) posicionaMira(); };
         if (g.fino?.includes(k)) sb.classList.add('fino');
         linha.append(sb);
       }
