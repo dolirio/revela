@@ -16,9 +16,9 @@ const { chromium, devices } = require('playwright');
       }
     }
     // muda a halação e confere o ponto
-    await p.locator('#p-analogico .ferramentas button[data-g="halacao"]').tap();
-    await p.locator('#r_halacao').fill('0.9'); await p.waitForTimeout(200);
-    r.ponto = await p.locator('#p-analogico .ferramentas button[data-g="halacao"]').evaluate((e) => e.classList.contains('mudou'));
+    await p.locator('#p-analogico .ferramentas button[data-g="analogico"]').tap();
+    await p.locator('.subs button[data-k="halacao"]').tap(); await p.locator('#r_halacao').fill('0.9'); await p.waitForTimeout(200);
+    r.ponto = await p.locator('#p-analogico .ferramentas button[data-g="analogico"]').evaluate((e) => e.classList.contains('mudou'));
     r.filme = await p.evaluate(() => document.querySelector('.film.on')?.textContent);
     console.log(nome, JSON.stringify(r), errs);
   }

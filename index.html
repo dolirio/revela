@@ -236,12 +236,6 @@
   .cats { padding: 6px 16px 6px; }
   .film { width: 66px; } .film canvas, .film .ph { width: 66px; height: 66px; }
   .conteudo { min-height: 228px; }   /* a altura da aba Filmes: trocar de aba ou de ferramenta não mexe na foto */
-  #g_retrato .escolha { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 2px 18px; }
-  #g_retrato .ctl { padding: 1px 18px; }
-  #g_retrato .escolha button { flex: none; padding: 5px 14px; }
-  #g_retrato .escolha small, #e_luzTipo small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #e_luzTipo div { overflow-x: auto; scrollbar-width: none; } #e_luzTipo div::-webkit-scrollbar { display: none; }
-  #e_luzTipo button { flex: 0 0 auto; padding: 6px 12px; white-space: nowrap; }
   #e_graoTipo { padding: 2px 18px 4px; gap: 4px; } #e_graoTipo small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #e_graoTipo button { padding: 5px 4px; }
   .grupo[data-g=grao] .ctl { padding-top: 3px; padding-bottom: 3px; }
@@ -271,10 +265,8 @@
     #g_curvas > #curva { display: block; margin: 6px 18px; width: calc(100% - 36px); height: 300px; aspect-ratio: auto; }
     .acoes, .props div { flex-wrap: wrap; overflow: visible; }
     #g_curvas .dica { display: none; }
-    #g_retrato .escolha small, #e_luzTipo small, #e_graoTipo small, #e_flashEstilo small { white-space: normal; }
     #e_flashEstilo small { display: block; }
     .selParams { flex-wrap: wrap; overflow: visible; }
-    #e_luzTipo div { flex-wrap: wrap; overflow: visible; }
     .faixa { flex-wrap: wrap; overflow: visible; row-gap: 12px; }   /* computador: todos os filmes à vista, sem rolar */
   }
 
@@ -350,9 +342,6 @@
   @media (max-width: 899px) { .grupo.com-sub > .ctl:not(.on) { display: none; } }
   @media (min-width: 900px) { .subs { display: none; } }
   /* variações do filme: uma linha de botões pequenos; a intensidade embaixo (sem a linha de uma ferramenta só) */
-  .variacoes { display: flex; gap: 2px; padding: 2px 12px 2px; overflow-x: auto; scrollbar-width: none; } .variacoes::-webkit-scrollbar { display: none; }
-  .variacoes button { flex: none; padding: 6px 12px; border-radius: 999px; font-size: 13px; color: var(--muted); white-space: nowrap; }
-  .variacoes button.on { background: var(--text); color: var(--inverso); }
   #cIntensidade .ferramentas { display: none; }
   @media (min-width: 900px) { .variacoes { flex-wrap: wrap; overflow: visible; } }
   /* cartão do filme (de passagem, ao escolher): nome em serifa, a inspiração e a alma do filme */
@@ -436,6 +425,16 @@
   /* divisão de tons: as barras de cor mostram o arco-íris */
   #r_tonsSomH::-webkit-slider-runnable-track, #r_tonsRealH::-webkit-slider-runnable-track { background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00) !important; height: 6px; border-radius: 3px; }
   #r_tonsSomH::-moz-range-track, #r_tonsRealH::-moz-range-track { background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00) !important; height: 6px; border-radius: 3px; }
+  #bDesfazer.apagado { opacity: .35; }   /* nada a desfazer (mas pode haver o que refazer, segurando) */
+  /* Tons: amostras de cor */
+  #g_tons { padding: 4px 0 0; }
+  .tonsLinha { display: flex; align-items: center; gap: 5px; padding: 5px 16px; }
+  .tonsLinha label { width: 58px; flex: none; font-family: var(--cond); font-weight: 600; font-size: 14px; text-transform: uppercase; color: var(--muted); }
+  .amostra { width: 25px; height: 25px; border-radius: 50%; flex: none; outline: 2px solid transparent; outline-offset: 2px; }
+  .amostra.on { outline-color: var(--text); }
+  .amostra.nenhuma { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); position: relative; }
+  .amostra.nenhuma::after { content: ''; position: absolute; left: 3px; right: 3px; top: 50%; height: 1.5px; background: var(--muted); transform: rotate(-45deg); }
+  #g_tons .ctl { padding-top: 6px; }
 </style>
 </head>
 <body>
@@ -447,9 +446,7 @@
   </div>
   <div class="grp">
     <button class="ib" id="bDesfazer" title="Desfazer" aria-label="Desfazer" disabled></button>
-    <button class="ib" id="bRefazer" title="Refazer" aria-label="Refazer" disabled></button>
     <button class="ib" id="bComparar" title="Segure para ver a foto original" aria-label="Comparar com a original" disabled></button>
-    <button class="ib" id="bLote" title="Aplicar esta edição a várias fotos" aria-label="Aplicar esta edição a várias fotos" disabled></button>
     <button class="exportar" id="bExportar" disabled>Exportar</button>
   </div>
 </header>
@@ -462,7 +459,7 @@
     <h1>Revela</h1>
     <p>Sua foto digital, revelada em filme.</p>
     <button id="bAbrir2">Abrir uma foto</button>
-    <small class="versao">versão 53.1 · 08/12/2026</small>
+    <small class="versao">versão 54 · 08/12/2026</small>
   </div>
   <div id="selo">ORIGINAL</div>
   <div id="aviso"></div>
