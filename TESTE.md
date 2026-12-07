@@ -1,3 +1,9 @@
+# Revela · versão 56 (09/12/2026)
+
+56: cópia de segurança das receitas. Em Receitas › Importar, "Guardar todas as receitas" salva um arquivo (revela-receitas-data.json). Para trazer de volta, ou passar do celular para o computador, escolha esse arquivo em "Escolher arquivo" no mesmo lugar. Receitas repetidas não entram duas vezes.
+
+---
+
 # Revela · versão 55.1 (09/12/2026)
 
 55.1: nas linhas de ferramentas que rolam de lado, as pontas esmaecem e o item escolhido vai para o meio (nada fica cortado, como o "ILHO" do Brilho). Com uma barra só, ela fica no meio do painel em vez de colada em cima.
