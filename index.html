@@ -363,8 +363,10 @@
   /* ================= Letra (52, 07/12/2026): Oswald, condensada e forte, como cartaz e caixa de filme =================
      Em tudo que é nome e título (abertura, abas, filmes, ferramentas, variações, cartão, fichas), sempre em maiúsculas.
      Frases e números pequenos continuam na letra do celular (leitura em primeiro lugar). */
-  @font-face { font-family: 'Revela Cond'; font-weight: 500; src: url(fontes/Oswald-500.woff2) format('woff2'); font-display: swap; }
-  @font-face { font-family: 'Revela Cond'; font-weight: 600; src: url(fontes/Oswald-600.woff2) format('woff2'); font-display: swap; }
+  /* letra: Antonio (escolha do usuário, 07/12/2026), condensada e forte, como os cartazes de referência */
+  @font-face { font-family: 'Revela Cond'; font-weight: 500; src: url(fontes/Antonio-500.woff2) format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Revela Cond'; font-weight: 600; src: url(fontes/Antonio-600.woff2) format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Revela Cond'; font-weight: 700; src: url(fontes/Antonio-700.woff2) format('woff2'); font-display: swap; }
   :root { --cond: 'Revela Cond', 'Arial Narrow', sans-serif; }
   #vazio h1, .marca, .abas button, .cats button, .film span, .film.rotulo span, .ferramentas button, .subs button, .variacoes button,
   #aviso.cartao .titulo, .ficha h3, #vazio button, #numero, .exportar, .enq-fim .restaura {
@@ -419,6 +421,18 @@
   #numero small { font-size: 15px; letter-spacing: .06em; }
   .ficha .botoes .pri, .ficha .botoes button.pri { background: var(--seg); color: #fff; border-color: var(--seg); }
   .ficha .campo:focus, textarea.campo:focus, input.campo:focus { outline: 2px solid var(--seg); outline-offset: 0; border-color: var(--seg); }
+  /* Antonio é mais estreita que a Oswald: um pouco maior e um peso acima para ter a mesma presença */
+  #vazio h1 { font-weight: 700; font-size: 92px; }
+  .marca, .abas button, .cats button, #aviso.cartao .titulo, .ficha h3, #vazio button, .exportar, #numero { font-weight: 700; }
+  .abas button { font-size: 16px; } .cats button { font-size: 17px; }
+  .film span { font-weight: 600; font-size: 13.5px; }
+  .ferramentas button, .variacoes button { font-weight: 600; font-size: 14.5px; }
+  .subs button { font-weight: 600; font-size: 13.5px; }
+  .ferramentas button.on, .variacoes button.on, .abas button.on, .film.on span { font-weight: 700; }
+  .ctl label, .ctl output, .ctl.linha output, .regua output, .escolha button, .escolha label, .selParams button, .acoes button, .canais button,
+  .enq-props button, .enq-ferr button, .ficha dt, .ficha .botoes button, .ficha .formatos button, #numero small, .selAcoes button { font-weight: 600; }
+  .ctl label, .escolha label { font-size: 14px; } .ctl output, .ctl.linha output { font-size: 15px; } .escolha button { font-size: 14.5px; }
+  .conteudo { min-height: 235px; } @media (max-width: 899px) { .faixa { min-height: 128px; } }   /* mesma altura em tudo com a letra nova */
 </style>
 </head>
 <body>
@@ -445,7 +459,7 @@
     <h1>Revela</h1>
     <p>Sua foto digital, revelada em filme.</p>
     <button id="bAbrir2">Abrir uma foto</button>
-    <small class="versao">versão 52.3 · 07/12/2026</small>
+    <small class="versao">versão 52.4 · 07/12/2026</small>
   </div>
   <div id="selo">ORIGINAL</div>
   <div id="aviso"></div>

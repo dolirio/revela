@@ -1,5 +1,6 @@
-# Revela · versão 52.3 (07/12/2026)
+# Revela · versão 52.4 (07/12/2026)
 
+52.4: letra Antonio no app todo (escolha do usuário): capa, abas, filmes, ferramentas, controles, valores e fichas. Painel com a mesma altura em todas as abas.
 52.3: limpeza. Toque duplo numa barra volta ao ponto inicial (como no RNI), também no celular. Sem pontinhos soltos: o que foi mexido fica com o nome em vermelho. Sem separadores nem rótulos verticais soltos. Nada repetido: a ferramenta "Analógico" virou "Atmosfera" (Força, Difusão, Esmaecer) e as barras de Grão, Flash e Luz vazada se chamam "Quantidade"/"Força". A letra condensada também nos nomes dos controles, opções, valores e no número sobre a foto. Receitas: o cartão mostra só o nome e uma característica (sem fotógrafo e sem o filme). Botões e campo de "Colar código" no vermelho.
 52.2: a luz de segurança do laboratório: o vermelho do ícone nos destaques (o que está escolhido, o trecho aceso das barras, a borda do filme, os pontinhos de "mexido", Exportar e Abrir uma foto). Fundo preto no escuro e quase branco no claro, como antes; no escuro, os valores em âmbar.
 52.1: ícone escolhido pelo usuário: a foto presa no varal sobre a bandeja de revelação (no celular, na aba do navegador, na abertura e no cabeçalho).
