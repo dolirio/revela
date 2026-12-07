@@ -1,7 +1,7 @@
 {
  "id": "editorial100",
  "nome": "Editorial 100",
- "inspirado": "Kodak Ektachrome E100 e na cor de Steven Meisel",
+ "inspirado": "Kodak Ektachrome E100",
  "cat": "cor",
  "nota": "retrato de revista: pele luminosa, pretos profundos, cor controlada",
  "analogico": {
@@ -25,12 +25,12 @@
   "motor": "pesquisa/motor (espectral, caminho escaneado)"
  },
  "cinza_medio_saida": [
-  0.4819,
-  0.4743,
-  0.4702
+  0.5029,
+  0.4943,
+  0.4891
  ],
  "retrato": {
-  "pele_v6": 0.2516,
-  "pele_v5": 0.20802
+  "pele_v6": 0.23584,
+  "pele_v5": 0.19627
  }
 }

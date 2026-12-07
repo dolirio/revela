@@ -25,12 +25,12 @@
   "motor": "pesquisa/motor (espectral, caminho escaneado)"
  },
  "cinza_medio_saida": [
-  0.4682,
-  0.4848,
-  0.5022
+  0.4579,
+  0.4747,
+  0.4924
  ],
  "retrato": {
-  "pele_v6": 0.24315,
-  "pele_v5": 0.20247
+  "pele_v6": 0.25087,
+  "pele_v5": 0.20819
  }
 }

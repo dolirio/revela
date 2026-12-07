@@ -360,6 +360,27 @@
   #aviso.cartao .titulo { font: 400 20px/1.05 var(--serif); color: var(--text); }
   #aviso.cartao .sub { font-size: 11px; font-weight: 600; color: var(--text); }
   #aviso.cartao .txt { font-size: 12.5px; line-height: 1.3; color: var(--muted); margin-top: 2px; }
+  /* ================= Letra (52, 07/12/2026): Oswald, condensada e forte, como cartaz e caixa de filme =================
+     Em tudo que é nome e título (abertura, abas, filmes, ferramentas, variações, cartão, fichas), sempre em maiúsculas.
+     Frases e números pequenos continuam na letra do celular (leitura em primeiro lugar). */
+  @font-face { font-family: 'Revela Cond'; font-weight: 500; src: url(fontes/Oswald-500.woff2) format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Revela Cond'; font-weight: 600; src: url(fontes/Oswald-600.woff2) format('woff2'); font-display: swap; }
+  :root { --cond: 'Revela Cond', 'Arial Narrow', sans-serif; }
+  #vazio h1, .marca, .abas button, .cats button, .film span, .film.rotulo span, .ferramentas button, .subs button, .variacoes button,
+  #aviso.cartao .titulo, .ficha h3, #vazio button, #numero, .exportar, .enq-fim .restaura {
+    font-family: var(--cond); font-style: normal; text-transform: uppercase; letter-spacing: .02em; }
+  #vazio h1 { font-weight: 600; font-size: 84px; line-height: .95; letter-spacing: .01em; }
+  .marca { font-weight: 600; font-size: 21px; }
+  .abas button { font-weight: 600; font-size: 15px; }
+  .cats button { font-weight: 600; font-size: 16px; }
+  .film span { font-weight: 500; font-size: 12.5px; line-height: 1.08; letter-spacing: .03em; }
+  .ferramentas button, .variacoes button { font-weight: 500; font-size: 13.5px; }
+  .subs button { font-weight: 500; font-size: 12.5px; }
+  .ferramentas button.on, .variacoes button.on, .abas button.on, .film.on span { font-weight: 600; }
+  #aviso.cartao .titulo { font-weight: 600; font-size: 20px; line-height: 1.05; }
+  .ficha h3 { font-weight: 600; font-size: 24px; }
+  #vazio button, .exportar { font-weight: 600; font-size: 14px; letter-spacing: .05em; }
+  #numero { font-weight: 600; font-size: 48px; }
 </style>
 </head>
 <body>
@@ -386,7 +407,7 @@
     <h1>Revela</h1>
     <p>Sua foto digital, revelada em filme.</p>
     <button id="bAbrir2">Abrir uma foto</button>
-    <small class="versao">versão 51 · 07/12/2026</small>
+    <small class="versao">versão 52 · 07/12/2026</small>
   </div>
   <div id="selo">ORIGINAL</div>
   <div id="aviso"></div>
