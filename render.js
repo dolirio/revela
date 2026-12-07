@@ -21,6 +21,7 @@ uniform float uDust, uLeak, uDustSeed, uLeakSeed, uLeakType;
 uniform vec4 uLeakP;
 uniform float uPush, uVenc, uGrainMul; uniform vec3 uVencCor;
 // ajustes finos (18/11/2026): agem DEPOIS do filme, na foto como você a vê (como ajustar o scan no laboratório)
+uniform float uLenteA;
 uniform float uBri, uCon, uRea, uSom, uBra, uPre2, uSat, uVib, uPele, uFade, uVig, uNit, uClar, uDif, uTemCurva, uTemHsl;
 uniform float uHslH[8]; uniform float uHslS[8]; uniform float uHslL[8];
 uniform sampler2D uCurva; uniform mat3 uGeo; uniform vec2 uTexel;
@@ -234,6 +235,12 @@ void main(){
   uv = geoUv(uv);                                 // corte, giro, endireitar, perspectiva e lente -> posição na foto
   if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) { o = vec4(0.07, 0.066, 0.06, 1.0); return; }   // fora da foto (só aparece enquanto corta)
   vec3 c = texture(uImg, uv).rgb;
+  if (uLenteA > 0.0 && uBypass < 0.5) {   // lente antiga (estudo do RNI "Vintage Lens"): borda macia e franja de cor
+    vec2 q = (fu - 0.5) * 2.0; float e = smoothstep(0.3, 1.25, length(q));
+    float lod = uLenteA * e * max(0.0, log2(uTex * 0.0035));
+    vec2 d = (uv - 0.5) * 0.009 * uLenteA * e;
+    c = vec3(textureLod(uImg, uv + d, lod).r, textureLod(uImg, uv, lod).g, textureLod(uImg, uv - d, lod).b);
+  }
   if (uBypass > 0.5 || (uCort >= 0.0 && fu.x < uCort)) { o = vec4(c, 1.0); return; }   // cortina: à esquerda da linha, a original
   vec3 lin = dec(c);
   // nitidez do filme: cada camada perde detalhe fino de um jeito (o vermelho, mais funda, é a mais macia)
@@ -309,6 +316,10 @@ void main(){
     }
     if (uVenc > 0.0) fl = mix(fl, vec3(luma(fl)), 0.28 * uVenc);   // vencido: a cor desbota
     f = enc(fl * uPost);
+    // acabamento, como os filmes do RNI (medidos em 07/12/2026): o preto nunca é preto puro, o branco não estoura e
+    // a cor fica um pouco mais contida (o filme tira cor em vez de pôr). Dosado pela intensidade, como o resto do filme.
+    f = mix(vec3(luma(f)), f, 0.9);
+    f = 0.03 + f * 0.945;
   }
   vec3 col = mix(dig, f, uMix);
   // ================== ajustes finos (portados do app publicado, renderer.js, e afinados para depois do filme)
@@ -318,7 +329,7 @@ void main(){
     for (int i = 0; i < 8; i++) { float a = float(i) * 0.7854 + 0.39; b += luma(textureLod(uImg, uv + vec2(cos(a), sin(a)) * r * uTexel, lod).rgb); }
     float d = luma(textureLod(uImg, uv, max(0.0, lod - 1.0)).rgb) - b / 8.0;
     d = sign(d) * max(abs(d) - 0.004, 0.0); d = d / (1.0 + abs(d) * 4.0);   // ignora o ruído fino; contorno forte não ganha halo
-    col = clamp(col + d * uNit * 2.2, 0.0, 1.0);
+    col = clamp(col + d * uNit * 1.4, 0.0, 1.0);   // contida, como no RNI (+100 = uns 15–20 % mais nítido)
   }
   if (uNit < 0.0) {
     // cópia em papel fotográfico (modelo do app publicado, renderer.js, uPrint): o ampliador e o papel apagam o detalhe
@@ -376,8 +387,8 @@ void main(){
   // cor
   if (uSat != 0.0 || uVib != 0.0) {
     float l = luma(col), sa = max(col.r, max(col.g, col.b)) - min(col.r, min(col.g, col.b));
-    float vb = uVib * (1.0 - sa) * (uVib > 0.0 ? 1.1 : 0.8);                   // vibração: mais nas cores apagadas
-    col = clamp(mix(vec3(l), col, 1.0 + uSat + vb), 0.0, 1.0);
+    float vb = uVib * (1.0 - sa) * (uVib > 0.0 ? 0.7 : 0.6);                   // vibração: mais nas cores apagadas (contida)
+    col = clamp(mix(vec3(l), col, 1.0 + (uSat > 0.0 ? 0.5 * uSat : uSat) + vb), 0.0, 1.0);   // saturação: até 1,5× (como no RNI) ou até o P&B
   }
   if (uPele != 0.0 || uTemHsl > 0.5) {
     vec3 h = rgb2hsv(col); float hd = h.x * 360.0, dh = 0.0, ds = 0.0, dl = 0.0;
@@ -471,11 +482,15 @@ void main(){
     float d = dustOf(fu * vec2(uRes.x / uRes.y, 1.0));
     if (d > 0.0) col = mix(col, uDust > 0.0 ? 1.0 - (1.0 - col) * 0.06 : col * 0.06, d * min(1.0, abs(uDust)) * 0.95);   // clareia o que está embaixo
   }
-  if (uFade != 0.0) col = col * (1.0 - 0.22 * uFade) + 0.09 * uFade;   // esmaecer: o preto vira cinza, como cópia velha
+  if (uFade != 0.0) col = col + 0.19 * uFade * pow(1.0 - clamp(col, 0.0, 1.0), vec3(5.0));   // esmaecer: o preto vira cinza escuro (até ~48/255), o meio quase não mexe (como o Fade do RNI)
   if (uVig != 0.0) {   // vinheta: bordas mais escuras (+) ou mais claras (−), no formato da foto
     vec2 q = (fu - 0.5) * 2.0; float rr = length(q) / 1.25;
     float v = smoothstep(0.35, 1.05, rr);
     col = uVig > 0.0 ? col * (1.0 - uVig * 0.7 * v) : 1.0 - (1.0 - col) * (1.0 + uVig * 0.6 * v);
+  }
+  if (uLenteA > 0.0) {   // lente antiga: um pouco de vinheta e o preto levemente aberto (a luz que espalha dentro da lente)
+    vec2 q = (fu - 0.5) * 2.0; float v = smoothstep(0.35, 1.3, length(q));
+    col = col * (1.0 - 0.28 * uLenteA * v) + 0.035 * uLenteA * (1.0 - col);
   }
   // grão: o tamanho segue a foto inteira (igual na prévia e na exportação)
   if (uGrain > 0.0) {
@@ -497,6 +512,9 @@ void main(){
       vec3 nc = vec3(grainLayer(p, D, uSeed), grainLayer(p * 1.07 + 17.3, D, uSeed + 3.1), grainLayer(p * 0.93 + 31.7, D, uSeed + 6.7));
       col += mix(vec3(dot(nc, vec3(0.3333))), nc, 0.9) * amp * 1.5;
     } else col += grainLayer(p, D, uSeed) * amp;
+    float gg = uGrain * uGrain;   // grão forte (RNI no máximo: o branco vai a ~205/255 e a cor perde força): o filme granulado nunca é limpo
+    col = mix(col, vec3(luma(col)), 0.22 * gg);
+    col *= 1.0 - 0.16 * gg * smoothstep(0.45, 1.0, luma(col));
   }
   o = vec4(clamp(col, 0.0, 1.0), 1.0);
 }`;
@@ -515,7 +533,7 @@ export class Render {
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(p, 'aPos'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     this.u = {};
-    for (const n of ['uImg', 'uLut', 'uLutN', 'uLutMin', 'uLutMax', 'uMix', 'uExp', 'uHalo', 'uGrain', 'uGrainSize', 'uSoft', 'uSeed', 'uTex', 'uOut', 'uHasFilm', 'uBypass', 'uAuto', 'uPre', 'uPost', 'uSoftCh', 'uRes', 'uRet', 'uSep', 'uPele6', 'uPele5', 'uFaceLod', 'uFace', 'uG0', 'uDust', 'uLeak', 'uDustSeed', 'uLeakSeed', 'uLeakType', 'uLeakP', 'uPush', 'uVenc', 'uGrainMul', 'uVencCor', 'uBri', 'uCon', 'uRea', 'uSom', 'uBra', 'uPre2', 'uSat', 'uVib', 'uPele', 'uFade', 'uVig', 'uNit', 'uClar', 'uDif', 'uTemCurva', 'uTemHsl', 'uHslH', 'uHslS', 'uHslL', 'uCurva', 'uGeo', 'uTexel', 'uCorte', 'uQ', 'uRotCS', 'uPer', 'uLen', 'uEsp', 'uGrainT', 'uGrainCor', 'uGrainCrom', 'uAlvo', 'uFlash', 'uAmpl', 'uHor', 'uCort', 'uFlashP', 'uFlashCor', 'uFlashAmb', 'uFlashR', 'uPtA', 'uPtB', 'uPtC', 'uNPt', 'uVerMasc'])
+    for (const n of ['uImg', 'uLut', 'uLutN', 'uLutMin', 'uLutMax', 'uMix', 'uExp', 'uHalo', 'uGrain', 'uGrainSize', 'uSoft', 'uSeed', 'uTex', 'uOut', 'uHasFilm', 'uBypass', 'uAuto', 'uPre', 'uPost', 'uSoftCh', 'uRes', 'uRet', 'uSep', 'uPele6', 'uPele5', 'uFaceLod', 'uFace', 'uG0', 'uDust', 'uLeak', 'uDustSeed', 'uLeakSeed', 'uLeakType', 'uLeakP', 'uPush', 'uVenc', 'uGrainMul', 'uVencCor', 'uBri', 'uCon', 'uRea', 'uSom', 'uBra', 'uPre2', 'uSat', 'uVib', 'uPele', 'uFade', 'uVig', 'uNit', 'uClar', 'uDif', 'uTemCurva', 'uTemHsl', 'uHslH', 'uHslS', 'uHslL', 'uCurva', 'uGeo', 'uTexel', 'uCorte', 'uQ', 'uRotCS', 'uPer', 'uLen', 'uEsp', 'uGrainT', 'uGrainCor', 'uGrainCrom', 'uAlvo', 'uFlash', 'uAmpl', 'uHor', 'uCort', 'uFlashP', 'uFlashCor', 'uFlashAmb', 'uFlashR', 'uPtA', 'uPtB', 'uPtC', 'uNPt', 'uVerMasc', 'uLenteA'])
       this.u[n] = gl.getUniformLocation(p, n);
     gl.uniform1i(this.u.uImg, 0); gl.uniform1i(this.u.uLut, 1); gl.uniform1i(this.u.uCurva, 2);
     this.img = gl.createTexture(); this.lut = gl.createTexture(); this.curva = gl.createTexture(); this.curvaChave = '';
@@ -550,6 +568,7 @@ export class Render {
   // outW×outH = tamanho da imagem final (o corte, na resolução pedida). longSide: lado maior da foto original (não usado hoje)
   draw(s, outW, outH, longSide, bypass = false) {
     const gl = this.gl, u = this.u;
+    s = comVariacao(s);
     if (this.canvas.width !== outW || this.canvas.height !== outH) { this.canvas.width = outW; this.canvas.height = outH; }
     gl.viewport(0, 0, outW, outH);
     this.janela = [0, 0, 1, 1];
@@ -589,7 +608,13 @@ export class Render {
     // ajustes finos
     const z = (k) => (bypass ? 0 : s[k] || 0);
     for (const [n, k] of [['uBri', 'brilho'], ['uCon', 'contraste'], ['uRea', 'realces'], ['uSom', 'sombras'], ['uBra', 'brancos'], ['uPre2', 'pretos'], ['uSat', 'saturacao'], ['uVib', 'vibracao'],
-      ['uPele', 'pele'], ['uFade', 'esmaecer'], ['uVig', 'vinheta'], ['uNit', 'nitidez'], ['uClar', 'clareza'], ['uDif', 'difusao']]) gl.uniform1f(u[n], z(k));
+      ['uPele', 'pele'], ['uVig', 'vinheta'], ['uClar', 'clareza'], ['uLenteA', 'lenteAntiga']]) gl.uniform1f(u[n], z(k));
+    // "Analógico" (estudo do Analog Feel do RNI): uma barra que junta maciez, brilho nas luzes e preto aberto;
+    // Difusão e Esmaecer continuam como ajuste fino e somam com ela
+    const an = z('analogico');
+    gl.uniform1f(u.uDif, Math.min(1, z('difusao') + 0.4 * an));
+    gl.uniform1f(u.uFade, Math.min(1, z('esmaecer') + 0.35 * an));
+    gl.uniform1f(u.uNit, Math.max(-1, Math.min(1, z('nitidez') - 0.6 * an)));
     const hs = s.hsl || HSL0, temHsl = !bypass && hs.some((c) => c[0] || c[1] || c[2]);
     gl.uniform1f(u.uTemHsl, temHsl ? 1 : 0);
     if (temHsl) { gl.uniform1fv(u.uHslH, hs.map((c) => c[0])); gl.uniform1fv(u.uHslS, hs.map((c) => c[1])); gl.uniform1fv(u.uHslL, hs.map((c) => c[2])); }
@@ -747,6 +772,17 @@ export const TIPOS_GRAO = {
 };
 
 // estilos de flash: p = [assunto (paradas), fundo (paradas), brilho na pele, contraste], cor do flash, cor do ambiente, alcance
+// variações do filme (estudo do RNI: Warm, Faded, HC, v.2…): somam por cima da edição, sem apagar o que foi mexido
+export const VARIACOES = {
+  padrao: {}, quente: { cenaTemp: 0.22 }, frio: { cenaTemp: -0.22 }, lavado: { esmaecer: 0.45, contraste: -0.45, saturacao: -0.15 },
+  forte: { contraste: 0.7, saturacao: 0.12 }, puxado: { puxar: 1.5 }, vencido: { vencido: 0.6 },
+};
+const LIM = { cenaTemp: [-1, 1], esmaecer: [0, 1], contraste: [-1, 1], saturacao: [-1, 1], puxar: [-1, 3], vencido: [0, 1] };
+function comVariacao(s) {
+  const v = VARIACOES[s.variacao]; if (!v || s.variacao === 'padrao') return s;
+  const o = { ...s }; for (const [k, d] of Object.entries(v)) o[k] = Math.min(LIM[k][1], Math.max(LIM[k][0], (o[k] || 0) + d));
+  return o;
+}
 export const FLASHES = {
   anos90: { p: [0.7, -2.2, 1.1, 0.2], cor: [0.96, 1.0, 1.06], amb: [1.05, 1.0, 0.88], r: 1.0 },    // compacta de filme: fundo bem escuro, ambiente quente
   digital: { p: [1.0, -1.25, 2.2, 0.08], cor: [0.91, 1.0, 1.13], amb: [0.93, 1.0, 1.08], r: 1.25 },  // compacta digital (anos 2010): equilíbrio automático (o ambiente não fica laranja), luz fria e limpa, pele brilhante
