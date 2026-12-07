@@ -9,7 +9,7 @@ const { chromium, devices } = require('playwright');
   await p.locator('.film', { hasText: 'Gold 200' }).first().tap(); await p.waitForTimeout(400);
   await p.$eval('#r_vinheta', (el) => { el.value = 0.4; el.dispatchEvent(new Event('input')); el.dispatchEvent(new Event('change')); });
   // salvar em Minhas
-  await p.locator('#cats button', { hasText: 'Minhas' }).tap(); await p.waitForTimeout(400);
+  await p.locator('#cats button', { hasText: 'Receitas' }).tap(); await p.waitForTimeout(400);
   await p.locator('.film.acao', { hasText: 'Salvar esta' }).tap(); await p.waitForTimeout(400);
   await p.screenshot({ path: out + '/nv_salvar.png' });
   await p.locator('#folha input').fill('Casa à tarde'); await p.locator('#folha .pri').tap(); await p.waitForTimeout(600);
