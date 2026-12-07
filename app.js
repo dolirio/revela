@@ -1333,9 +1333,9 @@ function perguntaRepetir(anterior) {
 async function abre(file, recupera = null) {
   aviso(recupera ? 'Recuperando a edição…' : 'Abrindo…');
   try {
-    const { bitmap, note } = await decodeFile(file);
+    const { bitmap, note, cheio } = await decodeFile(file);
     const tinhaFoto = !!foto;   // na primeira foto não há edição anterior para repetir
-    foto = { bitmap, nome: file.name.replace(/\.[^.]+$/, '') };
+    foto = { bitmap, cheio, nome: file.name.replace(/\.[^.]+$/, '') };   // cheio: RAW em tamanho real, revelado só ao exportar
     R.setImage(reduz(bitmap, Math.min(R.maxTex, 2400)));
     miniFonte = reduz(bitmap, 300); Rmini.setImage(miniFonte);
     // a foto nova começa limpa; se a anterior foi editada, pergunta se quer repetir (nunca aplica sozinho)
@@ -1469,7 +1469,7 @@ async function exporta(destino) {
   aviso('Revelando em tamanho real…');
   try {
     const c = document.createElement('canvas'), E = new Render(c, { preserve: true });
-    const arq = await revela(E, foto.bitmap, s, foto.nome, formato);
+    const arq = await revela(E, foto.cheio ? await foto.cheio() : foto.bitmap, s, foto.nome, formato);
     const W = c.width, H = c.height;
     E.gl.getExtension('WEBGL_lose_context')?.loseContext();
     if (destino === 'compartilhar') await compartilha([arq]); else { await salva([arq]); }
@@ -1513,7 +1513,7 @@ $('lote').addEventListener('change', async (e) => {
   try {
     for (let i = 0; i < fs.length; i++) {
       aviso(`Revelando ${i + 1} de ${fs.length}…`);
-      const { bitmap } = await decodeFile(fs[i]);
+      const d = await decodeFile(fs[i]), bitmap = d.cheio ? await d.cheio() : d.bitmap;   // RAW: em tamanho real
       arqs.push(await revela(E, bitmap, { ...st, semente: Math.random() }, fs[i].name.replace(/\.[^.]+$/, '')));   // grão próprio em cada foto
       bitmap.close?.();
     }

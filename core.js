@@ -340,13 +340,13 @@ export function renderParams(s) {
 }
 
 // ------------------------------------------------------------ abrir arquivos (inclui RAW)
-export const RAW_EXT = ['dng', 'cr2', 'cr3', 'nef', 'nrw', 'arw', 'srf', 'sr2', 'raf', 'orf', 'rw2', 'pef', 'srw', 'x3f', '3fr', 'iiq', 'rwl'];
+export const RAW_EXT = ['dng', 'cr2', 'cr3', 'crw', 'nef', 'nrw', 'arw', 'srf', 'sr2', 'raf', 'orf', 'rw2', 'pef', 'srw', 'x3f', '3fr', 'iiq', 'rwl', 'erf', 'mrw', 'kdc', 'dcr', 'mos', 'mef'];
 const extOf = (name) => (name.split('.').pop() || '').toLowerCase();
 export const isRaw = (f) => RAW_EXT.includes(extOf(f.name));
 export const isImageFile = (f) => f.type.startsWith('image/') || isRaw(f) || ['heic', 'heif'].includes(extOf(f.name));
 
 // Muitos RAW trazem uma prévia JPEG em tamanho grande dentro do arquivo. Usamos a maior que conseguir abrir.
-async function embeddedJpeg(file) {
+export async function embeddedJpeg(file) {
   const buf = new Uint8Array(await file.arrayBuffer());
   const starts = [];
   for (let i = 0; i < buf.length - 3 && starts.length < 40; i++) {
@@ -395,7 +395,58 @@ async function decodeHeic(file) {
   return createImageBitmap(new ImageData(out.data, w, h));
 }
 
+// RAW de verdade (08/12/2026): o LibRaw (WebAssembly, vendor/libraw) revela o arquivo no próprio aparelho, em luz linear,
+// com o balanço de branco da câmera e sem o "visual" de marca nenhuma. O motor dos filmes recebe a luz da cena.
+// Saída para o app: sRGB de 8 bits com um ombro macio nas luzes (as luzes acima do branco não estouram de uma vez).
+// A exposição é a do fotógrafo (o cinza que a câmera mediu fica perto de 0,18). Se o LibRaw falhar (memória, formato
+// raro), o app volta para a prévia JPEG embutida.
+let LibRawMod = null;
+const lum = (r, g, b) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+const linDe8 = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+// brilho mediano de um bitmap (em luz linear): para o RAW sair com a mesma exposição que a câmera mostrou
+function medianaBitmap(bmp) {
+  const w = 160, h = Math.max(1, Math.round(160 * bmp.height / bmp.width)), c = new OffscreenCanvas(w, h), x = c.getContext('2d');
+  x.drawImage(bmp, 0, 0, w, h); const d = x.getImageData(0, 0, w, h).data, v = [];
+  for (let i = 0; i < d.length; i += 4) v.push(lum(linDe8(d[i]), linDe8(d[i + 1]), linDe8(d[i + 2])));
+  v.sort((a, b) => a - b); return v[v.length >> 1];
+}
+// meio = metade do tamanho (rápido, para editar); inteiro só na exportação. G = ganho de exposição (decidido ao abrir)
+async function decodeRaw(file, meio, G) {
+  LibRawMod ??= import('./vendor/libraw/index.js').then((m) => m.default);
+  const LibRaw = await LibRawMod, raw = new LibRaw();
+  try {
+    const xtrans = /\.raf$/i.test(file.name);   // o sensor X-Trans da Fuji demora muito na qualidade máxima
+    await raw.open(new Uint8Array(await file.arrayBuffer()), { useCameraWb: true, outputColor: 1, outputBps: 16, gamm: [1, 1], noAutoBright: true, halfSize: !!meio, userQual: meio ? 0 : xtrans ? 1 : 3, highlight: 2 });
+    const im = await raw.imageData();
+    const W = im.width, H = im.height, src = im.data;
+    if (!G) {   // a exposição da câmera: o meio-tom do RAW vai para o meio-tom da prévia que a câmera gravou
+      const v = []; for (let i = 0; i < src.length; i += 3 * 211) v.push(lum(src[i], src[i + 1], src[i + 2]) / 65535);
+      v.sort((a, b) => a - b); const mr = Math.max(v[v.length >> 1], 1e-5);
+      let alvo = 0.18; try { const pv = await embeddedJpeg(file); if (pv && pv.width >= 320) alvo = medianaBitmap(pv); pv?.close?.(); } catch { /* sem prévia */ }
+      G = Math.min(16, Math.max(0.5, alvo / mr));
+    }
+    // 16 bits lineares -> 8 bits sRGB: ganho, ombro suave acima de 0,8 (as luzes não estouram de uma vez) e curva sRGB
+    const lut = new Uint8ClampedArray(65536);
+    for (let i = 0; i < 65536; i++) {
+      let v = (i / 65535) * G;
+      if (v > 0.8) v = 0.8 + 0.2 * (1 - Math.exp(-(v - 0.8) / 0.2));
+      lut[i] = Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055));
+    }
+    const out = new Uint8ClampedArray(W * H * 4);
+    for (let i = 0, j = 0; j < out.length; i += 3, j += 4) { out[j] = lut[src[i]]; out[j + 1] = lut[src[i + 1]]; out[j + 2] = lut[src[i + 2]]; out[j + 3] = 255; }
+    return { bitmap: await createImageBitmap(new ImageData(out, W, H)), G };
+  } finally { raw.dispose(); }
+}
+
 export async function decodeFile(file) {
+  if (isRaw(file)) {
+    try {   // abre em metade do tamanho (rápido); "cheio" revela em tamanho real na hora de exportar
+      const { bitmap, G } = await decodeRaw(file, true);
+      let cache = null;
+      const cheio = async () => { if (!cache) { try { cache = (await decodeRaw(file, false, G)).bitmap; } catch (e) { console.warn('LibRaw inteiro', e); cache = bitmap; } } return cache; };
+      return { bitmap, cheio, note: 'RAW revelado no aparelho' };
+    } catch (e) { console.warn('LibRaw', e); }   // formato que o LibRaw não abriu: usa a prévia embutida
+  }
   if (!isRaw(file)) {
     try { return { bitmap: await createImageBitmap(file, { imageOrientation: 'from-image' }), note: '' }; } catch (e) {
       if (await sniffHeic(file)) {
