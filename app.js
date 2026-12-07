@@ -2,6 +2,7 @@
 import { Render, TIPOS_GRAO, geometria, encaixa, dentro, quadroGirado, amostraCurva, curvaMexida, HSL0, CURVA0 } from './render.js';
 import { decodeFile, isImageFile } from './core.js';
 import { importar } from './importar.js';
+import { lerExif, comExif } from './exif.js';
 import { icon } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
@@ -27,7 +28,7 @@ const CATS = [{ id: 'filmes', n: 'Filmes' }, { id: 'minhas', n: 'Receitas' }];
 // receitas: um toque aplica filme + revelação + textura. Nomes clássicos (sem nomes de pessoas); as inspirações ficam
 // só na pesquisa (pesquisa/receitas.md), não na tela. Tudo continua ajustável depois. Tudo continua ajustável depois.
 // campos que uma receita controla (voltam ao padrão quando a receita não diz nada sobre eles)
-const DA_RECEITA = ['variacao', 'analogico', 'lenteAntiga', 'puxar', 'vencido', 'poeira', 'luzVazada', 'cenaTemp', 'cenaMatiz', 'exposicao', 'graoTipo', 'difusao', 'flash', 'flashEstilo', 'amplCeu'];
+const DA_RECEITA = ['analogico', 'lenteAntiga', 'puxar', 'vencido', 'poeira', 'luzVazada', 'cenaTemp', 'cenaMatiz', 'exposicao', 'graoTipo', 'difusao', 'flash', 'flashEstilo', 'amplCeu'];
 
 // ------------------------------------------------------------ estado da edição
 const PADRAO = {
@@ -36,7 +37,7 @@ const PADRAO = {
   // ajustes finos (depois do filme) e geometria
   brilho: 0, contraste: 0, realces: 0, sombras: 0, brancos: 0, pretos: 0, esmaecer: 0, saturacao: 0, vibracao: 0, pele: 0,
   clareza: 0, nitidez: 0, vinheta: 0, difusao: 0, hsl: HSL0, curvas: null,
-  analogico: 0, lenteAntiga: 0, variacao: 'padrao', luzLado: -1, tonsSomH: 205, tonsSomS: 0, tonsRealH: 40, tonsRealS: 0, tonsEquil: 0,   // estudo do RNI (07/12/2026): o "jeito de filme" numa barra, a lente antiga e as variações do filme
+  analogico: 0, lenteAntiga: 0, luzLado: -1, tonsSomH: 205, tonsSomS: 0, tonsRealH: 40, tonsRealS: 0, tonsEquil: 0,   // estudo do RNI (07/12/2026): o "jeito de filme" numa barra, a lente antiga e as variações do filme
   giro: 0, espelho: 0, endireitar: 0, corte: null, proporcao: 'livre', perspV: 0, perspH: 0, lente: 0,
   // ampliação (laboratório) e flash: o assunto marcado (fração do quadro) e o horizonte valem para os dois
   assunto: null, horizonte: 0.42, amplCeu: 0, flash: 0, flashAlcance: 0.5, flashEstilo: 'anos90',
@@ -47,7 +48,6 @@ const PADRAO = {
 const GEO = ['giro', 'espelho', 'endireitar', 'corte', 'proporcao', 'perspV', 'perspH', 'lente'];
 const POR_FOTO = [...GEO, 'assunto', 'horizonte', 'pontos'];   // a composição é desta foto: não vai para a próxima nem para o lote   // é desta foto: não vai para a próxima nem para o lote
 let s = { ...PADRAO };
-let marcando = false;   // esperando o toque no rosto (retrato)
 let foto = null;          // { bitmap, nome }
 let filmes = [];          // pacotes carregados { meta, data }
 let catAtual = 'filmes';
@@ -136,6 +136,7 @@ function montaFaixa() {
       const c = document.createElement('canvas'); c.width = c.height = 148;
       if (foto) miniatura(c, f, m.s); else c.className = 'ph';
       const n = document.createElement('span'); n.textContent = m.n; b.append(c, n);
+      if (ORIGEM[m.o]) { const o = document.createElement('i'); o.className = 'origem'; o.textContent = ORIGEM[m.o][0]; b.append(o); }   // (55) de onde veio
       b.onclick = () => aplicaMinha(m); toqueLongo(b, () => fichaMinha(m)); fx.append(b);
     }
     extra('⧉', 'Importar', () => colarCodigo());
@@ -192,6 +193,7 @@ function fichaFilme(id) {
 
 // ------------------------------------------------------------ minhas receitas: guardadas no aparelho (sem conta, sem internet)
 const CHAVE_MINHAS = 'revela.minhasReceitas';
+const ORIGEM = { lightroom: ['LR', 'Preset do Lightroom'], fuji: ['FUJI', 'Receita de câmera Fujifilm'], revela: ['REVELA', 'Código recebido do Revela'] };
 const FORA_DA_RECEITA = new Set(['semente', 'rosto', 'receita']);   // e o que é da foto (corte, assunto): POR_FOTO
 function lerMinhas() { try { const l = JSON.parse(localStorage.getItem(CHAVE_MINHAS) || '[]'); return Array.isArray(l) ? l : []; } catch { return []; } }
 function gravarMinhas(l) { try { localStorage.setItem(CHAVE_MINHAS, JSON.stringify(l)); return true; } catch { aviso('Não consegui guardar neste aparelho'); return false; } }
@@ -220,9 +222,9 @@ function salvarMinha() {
 }
 function fichaMinha(m) {
   const cod = codigo(m);
-  folha(`<div class="ficha"><h3>Minha receita</h3>
-    <input class="campo" maxlength="32" value="${esc(m.n)}" aria-label="Nome da receita">
-    <p class="alma">Para passar adiante, copie o código e mande para quem quiser. No Revela da outra pessoa: Minhas › Importar.</p>
+  folha(`<div class="ficha"><h3>Receita</h3>
+    <input class="campo" maxlength="32" value="${esc(m.n)}" aria-label="Nome da receita (toque para renomear)">
+    <p class="alma">${ORIGEM[m.o] ? 'Origem: ' + ORIGEM[m.o][1] + '. ' : ''}Para passar adiante, copie o código e mande para quem quiser. No Revela da outra pessoa: Receitas › Importar.</p>
     <textarea class="campo codigo" readonly rows="2" aria-label="Código da receita">${esc(cod)}</textarea>
     <div class="botoes"><button class="apaga">Apagar</button><button class="copia">Copiar código</button><button class="pri">Pronto</button></div></div>`);
   const inp = folhaEl.querySelector('input');
@@ -288,12 +290,12 @@ function colarCodigo() {
   folhaEl.querySelector('.fecha').onclick = fechaFolha;
   folhaEl.querySelector('.pri').onclick = () => {
     let m;
-    if (/RV1\./.test(ta.value)) { const r = decodifica(ta.value); if (!r) { aviso('Esse código não é de uma receita do Revela'); return; } m = { id: Date.now().toString(36), n: nome.value.trim() || r.n, s: r.s }; }
+    if (/RV1\./.test(ta.value)) { const r = decodifica(ta.value); if (!r) { aviso('Esse código não é de uma receita do Revela'); return; } m = { id: Date.now().toString(36), n: nome.value.trim() || r.n, s: r.s, o: 'revela' }; }
     else {
       const r = importar(ta.value, arqNome);
       if (!r) { aviso('Não reconheci: cole um código do Revela, uma receita da Fuji ou escolha um preset do Lightroom'); return; }
       if (r.erro) { aviso(r.erro); return; }
-      m = { id: Date.now().toString(36), n: (nome.value.trim() || r.nome || 'Receita importada').slice(0, 32), s: valida(r.s) };
+      m = { id: Date.now().toString(36), n: (nome.value.trim() || r.nome || 'Receita importada').slice(0, 32), s: valida(r.s), o: r.tipo };
       if (r.avisos?.length) setTimeout(() => aviso('Importada (' + r.avisos.join('; ') + ')'), 2700);
     }
     if (gravarMinhas([...lerMinhas(), m])) { fechaFolha(); catAtual = 'minhas'; montaCats(); if (foto) aplicaMinha(m); else montaFaixa(); aviso('Receita guardada: ' + m.n); }
@@ -370,8 +372,6 @@ const CTL = {
   vencido: { n: 'Vencido', min: 0, max: 1, passo: 0.01, fmt: (v) => (v < 0.01 ? 'novo' : Math.round(v * 100)) },
   poeira: { n: 'Poeira', min: -1, max: 1, passo: 0.01, fmt: (v) => (v === 0 ? '0' : (v > 0 ? 'branca ' : 'preta ') + Math.round(Math.abs(v) * 100)) },   // como no RNI: meio = sem, direita = branca, esquerda = preta
   luzVazada: { n: 'Força', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) },
-  separacao: { n: 'Separação do rosto', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) + (v < 0.2 ? ' · suave' : v > 0.8 ? ' · forte' : '') },
-  rostoTam: { n: 'Tamanho do rosto', min: 0.5, max: 2, passo: 0.05, fmt: (v) => v.toFixed(2) },
   caraterFilme: { n: 'Nitidez do filme', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) },
 };
 function sinal(v) { const x = Math.round(v * 100); return (x > 0 ? '+' : '') + x; }
@@ -382,7 +382,7 @@ function controle(k, pai) {
   pai.append(w);
   const r = w.querySelector('input');
   r.addEventListener('input', () => { s[k] = +r.value; if (k === 'endireitar') aoEndireitar(); $('o_' + k).textContent = d.fmt(s[k]); desenha(); if (typeof sincronizaFerramentas === 'function') sincronizaFerramentas(); });
-  r.addEventListener('change', memoriza);
+  r.addEventListener('change', () => { memoriza(); if (pronto && foto) setTimeout(() => dica('zerar'), 700); });
   r.addEventListener('dblclick', () => { s[k] = PADRAO[k] ?? 0; if (k === 'grao' || k === 'halacao') { const a = filmeAtual()?.meta.analogico || {}; s[k] = (k === 'grao' ? a.grao : a.halacao) ?? 0; } sincroniza(); desenha(); memoriza(); });
 }
 // toque duplo numa barra (no botão ou em qualquer ponto dela) volta ao ponto inicial, como no RNI: no celular o navegador
@@ -779,7 +779,7 @@ const GRUPOS = {
   ],
   'p-analogico': [   // 08/12/2026: seis ferramentas (simplificação pedida pelo usuário)
     { id: 'textura', n: 'Textura', el: ['grao', 'graoTamanho', 'poeira', '#e_graoTipo'], sub: true, sec: 'Textura', muda: () => Math.abs(s.grao - padraoDe('grao')) > 1e-6 || Math.abs(s.graoTamanho - padraoDe('graoTamanho')) > 1e-6 || s.graoTipo !== 'classico' || !!s.poeira },
-    { id: 'analogico', n: 'Atmosfera', el: ['analogico', 'difusao', 'esmaecer', 'halacao'], sub: true, sec: 'Luz' },
+    { id: 'analogico', n: 'Atmosfera', el: ['analogico', 'halacao', 'difusao', 'esmaecer'], fino: ['difusao', 'esmaecer'], sub: true, sec: 'Luz' },   // (55) difusão e esmaecer no ajuste fino
     { id: 'luzvazada', n: 'Luz vazada', el: ['luzVazada', '#e_luzAcoes'] },
     { id: 'flash', n: 'Flash', el: ['flash', 'flashAlcance', '#e_flashEstilo'], sub: true, muda: () => s.flash > 0 },
     { id: 'lente', n: 'Lente', el: ['vinheta', 'lenteAntiga'], sub: true, sec: 'Lente' },
@@ -819,7 +819,16 @@ for (const [pag, grupos] of Object.entries(GRUPOS)) {
         const c = $('r_' + k).parentElement, sb = document.createElement('button');
         sb.dataset.k = k; sb.textContent = c.querySelector('label').textContent;
         sb.onclick = () => { subAtivo[g.id] = k; w.querySelectorAll('.subs button').forEach((x) => x.classList.toggle('on', x === sb)); w.querySelectorAll(':scope > .ctl').forEach((x) => x.classList.toggle('on', x === c)); if (k === 'amplCeu' && pronto && foto && !pc.matches) setTimeout(() => dica('ceu'), 400); if (typeof atualizaModos === 'function') atualizaModos(); if (typeof posicionaMira === 'function' && pronto) posicionaMira(); };
+        if (g.fino?.includes(k)) sb.classList.add('fino');
         linha.append(sb);
+      }
+      if (g.fino) {   // (55) "Ajuste fino": mostra os controles finos; a barra principal já mexe neles
+        const mf = document.createElement('button'); mf.className = 'maisfino'; mf.textContent = 'Ajuste fino';
+        mf.onclick = () => {
+          const abre = !w.classList.contains('abre-fino'); w.classList.toggle('abre-fino', abre); mf.textContent = abre ? 'Fechar' : 'Ajuste fino';
+          if (abre) w.querySelector('.subs button.fino').click(); else if (g.fino.includes(subAtivo[g.id])) w.querySelector('.subs button[data-k]').click();
+        };
+        linha.append(mf);
       }
     }
     for (const k of g.el) w.append(k[0] === '#' ? $(k.slice(1)) : $('r_' + k).parentElement);
@@ -838,7 +847,8 @@ function sincronizaFerramentas() {
     for (const g of grupos) {
       const b = $(pag).querySelector(`.ferramentas button[data-g="${g.id}"]`);
       b.classList.toggle('mudou', mudou(g));
-      if (g.sub) for (const sb of $(pag).querySelectorAll(`.grupo[data-g="${g.id}"] .subs button`)) sb.classList.toggle('mudou', Math.abs((s[sb.dataset.k] ?? 0) - padraoDe(sb.dataset.k)) > 1e-6);
+      if (g.sub) for (const sb of $(pag).querySelectorAll(`.grupo[data-g="${g.id}"] .subs button[data-k]`)) sb.classList.toggle('mudou', Math.abs((s[sb.dataset.k] ?? 0) - padraoDe(sb.dataset.k)) > 1e-6);
+      if (g.fino && g.fino.some((k) => Math.abs((s[k] ?? 0) - padraoDe(k)) > 1e-6)) { const w = $(pag).querySelector(`.grupo[data-g="${g.id}"]`); if (!w.classList.contains('abre-fino')) { w.classList.add('abre-fino'); w.querySelector('.maisfino').textContent = 'Fechar'; } }
     }
     if (pag === 'cIntensidade') {   // sem filme não há intensidade: ficam só as variações
       const temFilme = !!filmeAtual();
@@ -907,8 +917,8 @@ function botoes() { guardaEstado(); $('bDesfazer').disabled = hi <= 0 && hi >= h
 { const b = $('bDesfazer'); let tm = 0, longo = false;
   b.addEventListener('pointerdown', () => { longo = false; tm = setTimeout(() => { longo = true; if (hi < hist.length - 1) { volta(1); aviso('Refeito'); navigator.vibrate?.(10); } }, 450); });
   for (const e of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(e, () => clearTimeout(tm));
-  b.onclick = () => { if (!longo && hi > 0) volta(-1); };
-  b.title = 'Desfazer · segure para refazer'; }
+  b.onclick = () => { if (!longo && hi > 0) { volta(-1); dica('desfazer'); } };
+  b.title = 'Desfazer (Ctrl+Z) · segure para refazer (Ctrl+Shift+Z)'; }
 
 // ------------------------------------------------------------ desenho na tela
 let pedido = 0, original = false;
@@ -930,7 +940,6 @@ function desenha() {
 new ResizeObserver(desenha).observe($('palco'));
 
 // (08/12/2026) a marcação manual do rosto (Retrato) saiu do app; o filme Silver Portrait continua
-let risco = null;
 const fr = (e) => { const r = fotoRect(); return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]; };
 // saída (fração da foto na tela) <-> foto original (fração), pela geometria do último desenho
 const paraFoto = (x, y) => { const a = R.geo?.a || [1, 0, 0, 0, 1, 0]; return [a[0] * x + a[1] * y + a[2], a[3] * x + a[4] * y + a[5]]; };
@@ -1161,12 +1170,12 @@ $('palco').addEventListener('pointerdown', (e) => {
   if (!foto || e.pointerType === 'mouse' && e.button !== 0) return;
   dedos.set(e.pointerId, [e.clientX, e.clientY]);
   if (modoCorte) return;
-  if (dedos.size === 2 && !risco) {
+  if (dedos.size === 2) {
     const [a, b] = [...dedos.values()];
     pinca = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: zoom.z, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], tx: zoom.tx, ty: zoom.ty, c: centro() };
     if (original) { original = false; $('selo').style.display = 'none'; desenha(); }   // pinça não é "ver a original"
   } else if (dedos.size === 1 && e.pointerType !== 'mouse') {
-    const t = performance.now(); if (t - ultimoToque < 300 && zoom.z > 1 && !marcando) zeraZoom(); ultimoToque = t;
+    const t = performance.now(); if (t - ultimoToque < 300 && zoom.z > 1) zeraZoom(); ultimoToque = t;
   }
 });
 addEventListener('pointermove', (e) => {
@@ -1180,7 +1189,7 @@ addEventListener('pointermove', (e) => {
     zoom.tx = m[0] - (pinca.c[0] - pinca.tx) - (pinca.m[0] - pinca.c[0]) * k;
     zoom.ty = m[1] - (pinca.c[1] - pinca.ty) - (pinca.m[1] - pinca.c[1]) * k;
     aplicaZoom();
-  } else if (dedos.size === 1 && zoom.z > 1 && !marcando && !risco) {
+  } else if (dedos.size === 1 && zoom.z > 1) {
     zoom.tx += e.clientX - ant[0]; zoom.ty += e.clientY - ant[1]; aplicaZoom();
   }
 });
@@ -1199,7 +1208,7 @@ $('palco').addEventListener('dblclick', () => { if (zoom.z > 1) zeraZoom(); });
 
 // comparar: segurar o botão (ou a foto) mostra a original
 const segura = (el) => {
-  const on = (e) => { if (!foto || marcando || modoCorte || (el === tela && (zoom.z > 1 || dedos.size > 1))) return; e.preventDefault(); original = true; $('selo').style.display = 'block'; desenha(); };
+  const on = (e) => { if (!foto || modoCorte || (el === tela && (zoom.z > 1 || dedos.size > 1))) return; e.preventDefault(); original = true; $('selo').style.display = 'block'; desenha(); };
   const off = () => { if (!original) return; original = false; $('selo').style.display = 'none'; desenha(); };
   el.addEventListener('pointerdown', on); for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) el.addEventListener(ev, off);
 };
@@ -1243,13 +1252,29 @@ const reduz = (bmp, lado) => {
   const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); return c;
 };
-$('bAbrir').onclick = $('bAbrir2').onclick = () => $('arquivo').click();
+// (55) no computador (Chrome, Edge) abre pelo seletor de arquivos do sistema, que guarda o endereço do arquivo:
+// é o que permite "Substituir o original" na exportação. No celular e nos outros navegadores, o seletor de sempre.
+const ehToque = () => matchMedia('(pointer: coarse)').matches;
+const podeSubstituir = () => !nativo() && !ehToque() && 'showSaveFilePicker' in window;
+const EXT_FOTO = ['.jpg', '.jpeg', '.png', '.webp', '.avif', '.heic', '.heif', '.tif', '.tiff', '.dng', '.raf', '.cr2', '.cr3', '.crw', '.nef', '.nrw', '.arw', '.srf', '.sr2', '.orf', '.rw2', '.pef', '.srw', '.x3f', '.3fr', '.iiq', '.rwl', '.erf'];
+$('bAbrir').onclick = $('bAbrir2').onclick = async () => {
+  if (podeSubstituir() && 'showOpenFilePicker' in window) {
+    try { const [h] = await showOpenFilePicker({ types: [{ description: 'Fotos', accept: { 'image/*': EXT_FOTO } }] }); abre(await h.getFile(), null, h); return; }
+    catch (e) { if (e?.name === 'AbortError') return; }   // outro erro: cai no seletor de sempre
+  }
+  $('arquivo').click();
+};
 $('arquivo').addEventListener('change', async (e) => {
   const f = e.target.files[0]; e.target.value = '';
   if (f) abre(f);
 });
 addEventListener('dragover', (e) => e.preventDefault());
-addEventListener('drop', (e) => { e.preventDefault(); const f = [...e.dataTransfer.files].find(isImageFile); if (f) abre(f); });
+addEventListener('drop', async (e) => {
+  e.preventDefault(); const f = [...e.dataTransfer.files].find(isImageFile); if (!f) return;
+  const it = [...e.dataTransfer.items].find((i) => i.kind === 'file');
+  let h = null; try { h = (await it?.getAsFileSystemHandle?.()) || null; } catch { /* sem endereço: só copia */ }
+  abre(f, null, h?.kind === 'file' ? h : null);
+});
 
 // a edição tem algo além do padrão? (filme, ajustes, efeitos)
 function editada() {
@@ -1267,17 +1292,18 @@ function perguntaRepetir(anterior) {
     R.setFilm(filmeAtual()); montaFaixa(); sincroniza(); atualizaNota(); desenha(); memoriza();
   };
 }
-async function abre(file, recupera = null) {
+async function abre(file, recupera = null, handle = null) {
   aviso(recupera ? 'Recuperando a edição…' : 'Abrindo…');
   try {
     const { bitmap, note, cheio } = await decodeFile(file);
     const tinhaFoto = !!foto;   // na primeira foto não há edição anterior para repetir
-    foto = { bitmap, cheio, nome: file.name.replace(/\.[^.]+$/, '') };   // cheio: RAW em tamanho real, revelado só ao exportar
+    foto = { bitmap, cheio, nome: file.name.replace(/\.[^.]+$/, ''), arquivo: file.name, handle, exif: null };   // cheio: RAW em tamanho real, revelado só ao exportar
+    file.slice(0, 16 << 20).arrayBuffer().then((b) => { const f = foto; if (f?.arquivo === file.name) f.exif = lerExif(b); }).catch(() => {});   // data e câmera (nunca o GPS)
     R.setImage(reduz(bitmap, Math.min(R.maxTex, 2400)));
     miniFonte = reduz(bitmap, 300); Rmini.setImage(miniFonte);
     // a foto nova começa limpa; se a anterior foi editada, pergunta se quer repetir (nunca aplica sozinho)
     const anterior = !recupera && tinhaFoto && editada() ? { ...s } : null;
-    s = { ...PADRAO, semente: Math.random() }; ptSel = -1; novoPonto = false; marcando = false; if (enquadrando) { enquadrando = false; document.body.classList.remove('enquadrando'); } R.setFilm(null); zoom.z = 1; zoom.tx = zoom.ty = 0; aplicaZoom();
+    s = { ...PADRAO, semente: Math.random() }; ptSel = -1; novoPonto = false; if (enquadrando) { enquadrando = false; document.body.classList.remove('enquadrando'); } R.setFilm(null); zoom.z = 1; zoom.tx = zoom.ty = 0; aplicaZoom();
     perguntaRepetir(anterior);
     tela.style.display = 'block'; $('vazio').style.display = 'none'; document.body.classList.add('com-foto');
     for (const id of ['bComparar', 'bExportar', 'bEnquadrar']) $(id).disabled = false;
@@ -1339,7 +1365,6 @@ async function salvaNoAparelho(arq) {
   const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(arq); });
   try {
     await Filesystem.writeFile({ path: `Pictures/Revela/${arq.name}`, data, directory: 'EXTERNAL_STORAGE', recursive: true });
-    aviso('Salvo em Imagens › Revela');
   } catch {
     const w = await Filesystem.writeFile({ path: arq.name, data, directory: 'CACHE' });
     try { await Share.share({ title: arq.name, files: [w.uri] }); aviso(''); } catch { aviso('Exportação cancelada'); }
@@ -1351,8 +1376,12 @@ async function salvaNoAparelho(arq) {
 // nos outros, a placa de vídeo do aparelho decide, e conferimos depois de desenhar
 const ehIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const MAX_PIX = ehIOS ? 16e6 : 64e6;
-async function revela(E, bitmap, st, nome, fmt = 'jpeg') {
+async function revela(E, bitmap, st, nome, fmt = 'jpeg', maxLado = 0, exif = null) {
   let lado = Math.min(E.maxTex, 8192);
+  if (maxLado) {   // (55) tamanho escolhido: o lado maior da foto final (depois do corte) não passa de maxLado
+    const G0 = geometria(st, bitmap.width, bitmap.height), k = maxLado / Math.max(G0.w, G0.h);
+    if (k < 1) lado = Math.min(lado, Math.floor(Math.max(bitmap.width, bitmap.height) * k));
+  }
   const prop = Math.max(bitmap.width, bitmap.height) / Math.min(bitmap.width, bitmap.height);
   lado = Math.min(lado, Math.floor(Math.sqrt(MAX_PIX * prop)));   // o lado maior que cabe no limite de pixels
   let src = reduz(bitmap, lado);
@@ -1368,8 +1397,9 @@ async function revela(E, bitmap, st, nome, fmt = 'jpeg') {
     E.draw(st, W, H, Math.max(bitmap.width, bitmap.height));
   }
   const png = fmt === 'png', tipo = png ? 'image/png' : 'image/jpeg';
-  const blob = await new Promise((r) => E.canvas.toBlob(r, tipo, png ? undefined : 0.95));
-  return new File([blob], `${nome}_revela${st.filme ? '_' + st.filme : ''}.${png ? 'png' : 'jpg'}`, { type: tipo });
+  let blob = await new Promise((r) => E.canvas.toBlob(r, tipo, png ? undefined : 0.95));
+  if (exif) blob = await comExif(blob, exif, png);   // data e câmera da original; a localização nunca vai junto
+  return new File([blob], `${nome}_revela.${png ? 'png' : 'jpg'}`, { type: tipo });
 }
 // entrega os arquivos: app Android grava em Imagens › Revela; celular abre o compartilhar; computador baixa
 async function entrega(arqs) {
@@ -1386,33 +1416,82 @@ async function entrega(arqs) {
 // (Instagram, WhatsApp, e-mail…, pelo menu do próprio sistema). O Revela entrega a foto; para onde ela vai é escolha sua.
 const nativo = () => !!window.Capacitor?.isNativePlatform?.();
 const podeCompartilhar = () => nativo() || !!navigator.canShare?.({ files: [new File([new Blob(['x'], { type: 'image/jpeg' })], 'x.jpg', { type: 'image/jpeg' })] });
-let formato = 'jpeg'; try { formato = localStorage.getItem('revela.formato') === 'png' ? 'png' : 'jpeg'; } catch { /* sem armazenamento */ }
+// (55) escolhas da exportação, lembradas no aparelho: arquivo (nova cópia ou substituir), tamanho, formato e data/câmera
+const EXP0 = { destino: 'nova', tamanho: 0, formato: 'jpeg', exif: true };
+let exp = { ...EXP0 };
+try { exp = { ...EXP0, ...JSON.parse(localStorage.getItem('revela.exportar') || '{}') }; if (localStorage.getItem('revela.formato') === 'png' && !localStorage.getItem('revela.exportar')) exp.formato = 'png'; } catch { /* sem armazenamento */ }
+const guardaExp = () => { try { localStorage.setItem('revela.exportar', JSON.stringify(exp)); } catch { /* ok */ } };
+const fmtOriginal = () => { const e = (foto?.arquivo.match(/\.([^.]+)$/)?.[1] || '').toLowerCase(); return /^jpe?g$/.test(e) ? 'jpeg' : e === 'png' ? 'png' : null; };
 $('bExportar').onclick = () => {
   if (!foto) return;
-  const G = geometria(s, foto.bitmap.width, foto.bitmap.height), W = Math.round(G.w), H = Math.round(G.h);
-  folha(`<div class="ficha"><h3>Exportar</h3><p class="alma">${W} × ${H} pixels, o tamanho real da foto. Sai sem a localização (GPS) e sem nada além da imagem.</p>
-    <div class="formatos" role="radiogroup" aria-label="Formato">
-      <button role="radio" data-f="jpeg"><b>JPEG</b><small>leve, para postar e mandar</small></button>
-      <button role="radio" data-f="png"><b>PNG</b><small>sem perda, para guardar e imprimir</small></button>
-    </div>
-    <div class="botoes"><button class="lote">Aplicar em outras fotos…</button>${podeCompartilhar() ? '<button class="comp">Compartilhar…</button>' : ''}<button class="pri salva">Salvar</button></div></div>`);
-  const marca = () => folhaEl.querySelectorAll('.formatos button').forEach((b) => { b.classList.toggle('on', b.dataset.f === formato); b.setAttribute('aria-checked', b.dataset.f === formato); });
-  folhaEl.querySelectorAll('.formatos button').forEach((b) => b.onclick = () => { formato = b.dataset.f; try { localStorage.setItem('revela.formato', formato); } catch { /* ok */ } marca(); });
+  const G = geometria(s, foto.bitmap.width, foto.bitmap.height);
+  const subst = podeSubstituir() && fmtOriginal();   // só JPEG e PNG: o Revela não regrava RAW nem HEIC
+  folha(`<div class="ficha exp"><h3>Exportar</h3><p class="alma" id="expInfo"></p>
+    ${subst ? '<div class="linhaExp"><span>Arquivo</span><div class="seg" data-k="destino"><button data-v="nova">Nova cópia</button><button data-v="substituir">Substituir</button></div></div>' : ''}
+    <div class="linhaExp"><span>Tamanho</span><div class="seg" data-k="tamanho"><button data-v="0">Original</button><button data-v="4096">4096</button><button data-v="2048">2048</button></div></div>
+    <div class="linhaExp"><span>Formato</span><div class="seg" data-k="formato"><button data-v="jpeg">JPEG</button><button data-v="png">PNG</button></div></div>
+    ${foto.exif ? '<label class="marcar"><input type="checkbox" id="expExif"><span>Manter data e câmera <small>(nunca a localização)</small></span></label>' : ''}
+    <div class="botoes">${podeCompartilhar() ? '<button class="comp">Compartilhar</button>' : ''}<button class="pri salva">Salvar</button></div>
+    <button class="lote">Aplicar em outras fotos…</button></div>`);
+  const tam = () => {   // tamanho final (o RAW revela em tamanho cheio: o dobro da prévia)
+    const k = foto.cheio ? 2 : 1, w = G.w * k, h = G.h * k, m = +exp.tamanho, r = m && Math.max(w, h) > m ? m / Math.max(w, h) : 1;
+    return [Math.round(w * r), Math.round(h * r)];
+  };
+  const marca = () => {
+    const sub = subst && exp.destino === 'substituir';
+    if (sub) exp.formato = fmtOriginal();   // substituir: o arquivo continua do mesmo tipo
+    folhaEl.querySelectorAll('.seg').forEach((g) => g.querySelectorAll('button').forEach((b) => { const on = String(exp[g.dataset.k]) === b.dataset.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }));
+    folhaEl.querySelectorAll('.seg[data-k="formato"] button').forEach((b) => (b.disabled = sub && b.dataset.v !== exp.formato));
+    const [w, h] = tam();
+    $('expInfo').textContent = sub ? `Grava por cima de ${foto.arquivo} (${w} × ${h}). Não tem como desfazer depois.`
+      : `${foto.nome}_revela.${exp.formato === 'png' ? 'png' : 'jpg'} · ${w} × ${h} · sai sem a localização (GPS)`;
+    folhaEl.querySelector('.salva').textContent = sub ? 'Substituir' : 'Salvar';
+    const ex = $('expExif'); if (ex) ex.checked = !!exp.exif;
+  };
+  folhaEl.querySelectorAll('.seg button').forEach((b) => b.onclick = () => { const k = b.parentElement.dataset.k; exp[k] = k === 'tamanho' ? +b.dataset.v : b.dataset.v; guardaExp(); marca(); });
+  const ex = $('expExif'); if (ex) ex.onchange = () => { exp.exif = ex.checked; guardaExp(); };
   marca();
-  folhaEl.querySelector('.salva').onclick = () => { fechaFolha(); exporta('salvar'); };
+  folhaEl.querySelector('.salva').onclick = () => { const sub = subst && exp.destino === 'substituir'; fechaFolha(); exporta(sub ? 'substituir' : 'salvar'); };
   const c = folhaEl.querySelector('.comp'); if (c) c.onclick = () => { fechaFolha(); exporta('compartilhar'); };
   folhaEl.querySelector('.lote').onclick = () => { fechaFolha(); $('lote').click(); };   // o lote mora aqui (08/12/2026), não na barra de cima
 };
+// substituir: pede ao sistema para gravar no arquivo aberto (precisa ser na hora do toque, antes de revelar)
+async function destinoOriginal() {
+  let h = foto.handle;
+  if (h?.requestPermission) {
+    const ok = (await h.queryPermission?.({ mode: 'readwrite' })) === 'granted' || (await h.requestPermission({ mode: 'readwrite' })) === 'granted';
+    if (ok) return h;
+  }
+  // aberto sem endereço (arrastado de outro lugar, Firefox…): o sistema pergunta onde gravar, já com o nome do original
+  const png = fmtOriginal() === 'png';
+  return showSaveFilePicker({ suggestedName: foto.arquivo, types: [{ description: png ? 'PNG' : 'JPEG', accept: { [png ? 'image/png' : 'image/jpeg']: png ? ['.png'] : ['.jpg', '.jpeg'] } }] });
+}
 async function exporta(destino) {
-  aviso('Revelando em tamanho real…');
+  let alvo = null;
+  if (destino === 'substituir') {
+    try { alvo = await destinoOriginal(); } catch (e) { aviso(e?.name === 'AbortError' ? 'Exportação cancelada' : 'Sem permissão para gravar no original'); return; }
+  }
+  aviso(foto.cheio ? 'Revelando o RAW em tamanho cheio… leva alguns segundos' : 'Revelando em tamanho real…', null, true);
   try {
+    await new Promise((r) => setTimeout(r, 60));   // deixa o aviso aparecer antes do trabalho pesado
     const c = document.createElement('canvas'), E = new Render(c, { preserve: true });
-    const arq = await revela(E, foto.cheio ? await foto.cheio() : foto.bitmap, s, foto.nome, formato);
+    const arq = await revela(E, foto.cheio ? await foto.cheio() : foto.bitmap, s, foto.nome, exp.formato, +exp.tamanho, exp.exif ? foto.exif : null);
     const W = c.width, H = c.height;
     E.gl.getExtension('WEBGL_lose_context')?.loseContext();
-    if (destino === 'compartilhar') await compartilha([arq]); else { await salva([arq]); }
-    if (destino !== 'compartilhar') aviso(nativo() ? 'Salvo em Imagens › Revela' : `Foto salva (${W}×${H}, ${formato.toUpperCase()})`);
+    if (destino === 'compartilhar') { await compartilha([arq]); aviso(''); return; }
+    if (alvo) { const w = await alvo.createWritable(); await w.write(arq); await w.close(); feito(`Original substituído (${W}×${H})`); return; }
+    await salva([arq]);
+    feito(nativo() ? 'Salvo em Imagens › Revela' : `Foto salva (${W}×${H}, ${exp.formato.toUpperCase()})`);
   } catch (err) { console.error(err); aviso('Falha ao exportar: ' + err.message); }
+}
+// (55) depois de salvar: o aviso oferece abrir a próxima foto (para quem edita uma série, uma depois da outra)
+function feito(txt) {
+  const d = $('feito') || Object.assign(document.createElement('div'), { id: 'feito' }); if (!d.parentElement) $('palco').append(d);
+  aviso('');
+  d.innerHTML = `<span>${esc(txt)}</span><button>Abrir a próxima</button>`; d.classList.add('on');
+  const fecha = () => d.classList.remove('on');
+  d.querySelector('button').onclick = () => { fecha(); $('bAbrir').click(); };
+  clearTimeout(d._t); d._t = setTimeout(fecha, 6000);
 }
 // salvar: app Android grava em Imagens › Revela; no navegador, baixa o arquivo
 async function salva(arqs) {
@@ -1449,9 +1528,10 @@ $('lote').addEventListener('change', async (e) => {
   const c = document.createElement('canvas'), E = new Render(c, { preserve: true }), arqs = [];
   try {
     for (let i = 0; i < fs.length; i++) {
-      aviso(`Revelando ${i + 1} de ${fs.length}…`);
+      aviso(`Revelando ${i + 1} de ${fs.length}…`, null, true);
       const d = await decodeFile(fs[i]), bitmap = d.cheio ? await d.cheio() : d.bitmap;   // RAW: em tamanho real
-      arqs.push(await revela(E, bitmap, { ...st, semente: Math.random() }, fs[i].name.replace(/\.[^.]+$/, '')));   // grão próprio em cada foto
+      const ex = exp.exif ? lerExif(await fs[i].slice(0, 16 << 20).arrayBuffer()) : null;
+      arqs.push(await revela(E, bitmap, { ...st, semente: Math.random() }, fs[i].name.replace(/\.[^.]+$/, ''), exp.formato, +exp.tamanho, ex));   // grão próprio em cada foto
       bitmap.close?.();
     }
     E.gl.getExtension('WEBGL_lose_context')?.loseContext();
@@ -1471,6 +1551,8 @@ const DICAS = {
   ceu: 'Arraste a linha do horizonte · o que não é céu fica protegido',
   minhas: 'Salve a edição de agora e use em outras fotos · toque e segure para copiar o código',
   curvas: 'Toque na curva para criar um ponto · dois toques apagam o ponto',
+  desfazer: 'Desfez · toque e segure o mesmo botão para refazer',
+  zerar: 'Toque duas vezes numa barra para voltar ao ponto inicial',
 };
 const lerDicas = () => { try { return JSON.parse(localStorage.getItem('revela.dicas') || '{}'); } catch { return {}; } };
 function dica(k) {
@@ -1482,16 +1564,37 @@ function dica(k) {
   const fecha = () => d.classList.remove('on'); d.querySelector('button').onclick = fecha;
   clearTimeout(d._t); d._t = setTimeout(fecha, 7000);
 }
-function aviso(t, cartao) {   // cartao = { titulo, sub }: o cartão do filme ou da receita (título, inspiração e descrição)
+function aviso(t, cartao, fixo = false) {   // cartao = { titulo, sub }: o cartão do filme ou da receita (título, inspiração e descrição)
   const a = $('aviso'); a.textContent = ''; a.classList.toggle('cartao', !!cartao);
   if (cartao) {
     for (const [cls, txt] of [['titulo', cartao.titulo], ['sub', cartao.sub], ['txt', t]]) if (txt) { const e = document.createElement('span'); e.className = cls; e.textContent = txt; a.append(e); }
   } else a.textContent = t;
   a.style.opacity = t ? 1 : 0;
-  clearTimeout(tAviso); if (t) tAviso = setTimeout(() => (a.style.opacity = 0), cartao ? 2000 : 2600);
+  clearTimeout(tAviso); if (t && !fixo) tAviso = setTimeout(() => (a.style.opacity = 0), cartao ? 2000 : 2600);
 }
 // o cartão do filme não atrapalha: some na hora em que você toca a foto ou mexe numa barra
 for (const [alvo, ev] of [[$('palco'), 'pointerdown'], [document, 'input']]) alvo.addEventListener(ev, () => { const a = $('aviso'); if (a.classList.contains('cartao')) { clearTimeout(tAviso); a.style.opacity = 0; } }, true);
+
+// ------------------------------------------------------------ teclado (computador, 55)
+// Ctrl+Z desfaz, Ctrl+Shift+Z (ou Ctrl+Y) refaz, Ctrl+O abre, Ctrl+S exporta, espaço segurado mostra a original,
+// setas ← → trocam de filme na aba Filmes. Dentro de um campo de texto, o teclado é do campo.
+addEventListener('keydown', (e) => {
+  const el = e.target, k = e.key.toLowerCase(), ctrl = e.ctrlKey || e.metaKey;
+  if (el.closest?.('textarea, input:not([type=range]):not([type=checkbox])')) return;
+  if (ctrl && k === 'o') { e.preventDefault(); $('bAbrir').click(); return; }
+  if (!foto) return;
+  if (ctrl && k === 'z') { e.preventDefault(); if (e.shiftKey) volta(1); else if (hi > 0) volta(-1); return; }
+  if (ctrl && k === 'y') { e.preventDefault(); volta(1); return; }
+  if (ctrl && (k === 's' || k === 'e')) { e.preventDefault(); if (!document.body.classList.contains('com-folha')) $('bExportar').click(); return; }
+  if (ctrl || e.altKey || document.body.classList.contains('com-folha') || enquadrando) return;
+  if (e.key === ' ') { e.preventDefault(); if (!e.repeat && !original) { original = true; $('selo').style.display = 'block'; desenha(); } return; }
+  if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && el.type !== 'range' && $('p-filmes').classList.contains('on') && catAtual === 'filmes') {
+    e.preventDefault();
+    const ids = [null, ...filmes.map((f) => f.meta.id)], i = ids.indexOf(s.filme ?? null), j = Math.min(ids.length - 1, Math.max(0, i + (e.key === 'ArrowRight' ? 1 : -1)));
+    if (j !== i) { escolheFilme(ids[j]); $('faixa').children[j]?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); }
+  }
+});
+addEventListener('keyup', (e) => { if (e.key === ' ' && original) { e.preventDefault(); original = false; $('selo').style.display = 'none'; desenha(); } });
 
 // ------------------------------------------------------------ início
 pronto = true;

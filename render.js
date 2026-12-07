@@ -560,22 +560,29 @@ export class Render {
   }
 
   setFilm(pkg) {   // pkg: { meta, data: Uint16Array } ou null (digital)
+    // (55) cada tabela vai para a placa de vídeo uma vez só e fica guardada: trocar de filme (e desenhar as miniaturas) fica instantâneo
     this.film = pkg;
     if (!pkg) return;
     const gl = this.gl, n = pkg.meta.tabela.n, src = pkg.data;
-    const f = new Float32Array(n * n * n * 4);
-    for (let i = 0, j = 0; i < src.length; i += 3, j += 4) { f[j] = src[i] / 65535; f[j + 1] = src[i + 1] / 65535; f[j + 2] = src[i + 2] / 65535; f[j + 3] = 1; }
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_3D, this.lut);
-    gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA16F, n, n, n, 0, gl.RGBA, gl.FLOAT, f);
-    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_R, gl.CLAMP_TO_EDGE]])
-      gl.texParameteri(gl.TEXTURE_3D, k, v);
+    this.luts = this.luts || new WeakMap();
+    let t = this.luts.get(src);
+    if (!t) {
+      const f = new Float32Array(n * n * n * 4);
+      for (let i = 0, j = 0; i < src.length; i += 3, j += 4) { f[j] = src[i] / 65535; f[j + 1] = src[i + 1] / 65535; f[j + 2] = src[i + 2] / 65535; f[j + 3] = 1; }
+      t = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_3D, t);
+      gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA16F, n, n, n, 0, gl.RGBA, gl.FLOAT, f);
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_R, gl.CLAMP_TO_EDGE]])
+        gl.texParameteri(gl.TEXTURE_3D, k, v);
+      this.luts.set(src, t);
+    }
+    this.lut = t;
   }
 
   // s: estado da edição; longSide: lado maior da foto ORIGINAL (o grão e a halação seguem a foto, não a tela)
   // outW×outH = tamanho da imagem final (o corte, na resolução pedida). longSide: lado maior da foto original (não usado hoje)
   draw(s, outW, outH, longSide, bypass = false) {
     const gl = this.gl, u = this.u;
-    s = comVariacao(s);
     if (this.canvas.width !== outW || this.canvas.height !== outH) { this.canvas.width = outW; this.canvas.height = outH; }
     gl.viewport(0, 0, outW, outH);
     this.janela = [0, 0, 1, 1];
@@ -781,17 +788,6 @@ export const TIPOS_GRAO = {
 };
 
 // estilos de flash: p = [assunto (paradas), fundo (paradas), brilho na pele, contraste], cor do flash, cor do ambiente, alcance
-// variações do filme (estudo do RNI: Warm, Faded, HC, v.2…): somam por cima da edição, sem apagar o que foi mexido
-export const VARIACOES = {
-  padrao: {}, quente: { cenaTemp: 0.22 }, frio: { cenaTemp: -0.22 }, lavado: { esmaecer: 0.45, contraste: -0.45, saturacao: -0.15 },
-  forte: { contraste: 0.7, saturacao: 0.12 }, puxado: { puxar: 1.5 }, vencido: { vencido: 0.6 },
-};
-const LIM = { cenaTemp: [-1, 1], esmaecer: [0, 1], contraste: [-1, 1], saturacao: [-1, 1], puxar: [-1, 3], vencido: [0, 1] };
-function comVariacao(s) {
-  const v = VARIACOES[s.variacao]; if (!v || s.variacao === 'padrao') return s;
-  const o = { ...s }; for (const [k, d] of Object.entries(v)) o[k] = Math.min(LIM[k][1], Math.max(LIM[k][0], (o[k] || 0) + d));
-  return o;
-}
 export const FLASHES = {
   anos90: { p: [0.7, -2.2, 1.1, 0.2], cor: [0.96, 1.0, 1.06], amb: [1.05, 1.0, 0.88], r: 1.0 },    // compacta de filme: fundo bem escuro, ambiente quente
   digital: { p: [1.0, -1.25, 2.2, 0.08], cor: [0.91, 1.0, 1.13], amb: [0.93, 1.0, 1.08], r: 1.25 },  // compacta digital (anos 2010): equilíbrio automático (o ambiente não fica laranja), luz fria e limpa, pele brilhante

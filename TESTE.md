@@ -1,3 +1,11 @@
+# Revela · versão 55 (09/12/2026)
+
+55: abertura nova (luz vermelha de laboratório atrás do ícone e o crédito "elaborado por @doliriovilela · inspirado em filmes reais"). Exportar refeito: nova cópia ou substituir o original (só no computador, em JPEG e PNG), tamanho (Original, 4096, 2048), formato, "Manter data e câmera" (nunca a localização), nome "foto_revela.jpg", escolhas lembradas e "Abrir a próxima" depois de salvar. Atmosfera mostra Força e Halação; Difusão e Esmaecer ficam em "Ajuste fino". Receitas importadas com selo de origem (LR, FUJI, REVELA). Dicas novas (segurar o desfazer refaz; toque duplo zera a barra). Teclado no computador: Ctrl+Z, Ctrl+Shift+Z, Ctrl+O, Ctrl+S, espaço (original), setas (filmes). Troca de filme mais rápida.
+
+O que testar: abrir um RAW e exportar (o aviso fica na tela até terminar; veja quanto tempo leva no celular); conferir na galeria se a foto exportada mostra a data e a câmera; exportar em 2048 para o Instagram; importar uma receita da Fuji e ver o selo.
+
+---
+
 # Revela · versão 54 (08/12/2026)
 
 54: app mais simples. Filmes: só os filmes e a intensidade (como no RNI). Analógico com seis ferramentas: Textura (grão, tamanho, poeira), Atmosfera (força, difusão, esmaecer, halação), Luz vazada (força, "sortear outra" e direção), Flash (força, alcance, estilo), Lente (vinheta, lente antiga) e Revelação (puxar, vencido, queimar o céu). Ajustes › Cor sem Tom de pele. Tons simplificado: uma cor para as sombras e outra para os realces, tocando na amostra, e uma força só. Barra de cima com cinco botões: refazer = segurar o desfazer; "Aplicar em outras fotos" foi para dentro de Exportar. Limpeza do código (Retrato manual e sobras).

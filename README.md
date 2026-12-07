@@ -23,6 +23,7 @@ Exportar: JPEG ou PNG em tamanho real (sem localização), salvar no aparelho ou
 | `render.js` | Processamento na placa de vídeo (WebGL2): filme (tabela 3D), ajustes, seletivo, céu, flash, grão, poeira, luz vazada, geometria |
 | `core.js` | Abertura de arquivos (JPEG, HEIC, RAW pela prévia embutida) |
 | `icons.js` | Ícones da interface |
+| `exif.js` | Data e câmera da foto original na exportada (nunca a localização) |
 | `filmes/` | Os filmes: tabela 3D (`.bin`) e ficha (`.json`) de cada um; `indice.json` diz quais aparecem |
 | `sw.js`, `manifest.webmanifest` | Funciona sem internet e instala na tela do celular |
 | `android/` | APK (Capacitor): `android/gerar_apk.sh` |
@@ -83,6 +84,7 @@ A cada versão nova:
 | v52.4 | 2026-12-07 | Letra **Antonio** (pesos 500/600/700, OFL) no lugar da Oswald. |
 | v53 | 2026-12-08 | **RAW** pelo LibRaw (`core.js decodeRaw`, `vendor/libraw`), **Importar** (`importar.js`: Lightroom e receitas Fuji), ferramenta **Tons** (divisão de tons, `uTonsS/uTonsR`). |
 | v53.1 | 2026-12-08 | Receitas prontas removidas; a aba "Receitas" é a biblioteca da pessoa (antiga "Minhas", mesma chave `revela.minhasReceitas`). |
+| v55 | 2026-12-09 | **Abertura nova** (luz de segurança atrás do ícone, crédito "elaborado por @doliriovilela · inspirado em filmes reais"). **Exportar**: nova cópia ou substituir o original (só no computador, JPEG/PNG), tamanho Original/4096/2048, JPEG/PNG, manter data e câmera sem GPS (`exif.js`), nome `foto_revela.jpg`, escolhas lembradas, "Abrir a próxima" depois de salvar, aviso fixo ao revelar RAW. Atmosfera com "Ajuste fino" (difusão, esmaecer); selo de origem nas receitas (LR, FUJI, REVELA); dicas de desfazer/refazer e toque duplo; atalhos de teclado; tabelas dos filmes guardadas na placa de vídeo (troca mais rápida); páginas de teste `raw/` e `lente/` fora do site (`pesquisa/paginas_de_estudo.zip`); sobras das variações e do retrato removidas. |
 | v54 | 2026-12-08 | **Simplificação**: sem variações na aba Filmes; Analógico em 6 ferramentas (Textura, Atmosfera, Luz vazada com sortear/direção `luzLado`, Flash, Lente, Revelação com Puxar/Vencido/Céu); Tons por amostras; refazer no toque longo do desfazer; lote dentro de Exportar; Retrato manual removido. |
 | **v49** | 2026-11-20 | **O Revela novo vira o app e o site principal** (o anterior vai para `/classico/`; `/novo/` leva ao principal e desliga o cache antigo; APK com o nome "Revela"). **Limpeza do código** (sem moldura do filme, riscos longos, luz vazada Raios, escolhas de laboratório e filtro, chave liga/desliga). **Dicas de primeira vez** para os gestos escondidos. **Receitas por família** (preto e branco, cor, noite e flash). |
 | v48.4 (teste) | 2026-11-18 | **Filmes mais fiéis** (comparação com as curvas do VSCO, `pesquisa/vsco_curvas.md`): luzes mais claras nos filmes coloridos (brancos não ficam acinzentados) e Pro 400 mais macio e arejado, como o 400H. **Revelação** (aba Analógico, qualquer filme): **Puxar** (−1 a +3 pontos: mais contraste e grão) e **Vencido** (véu, cor desbotada, menos sensibilidade e o tom de cada rolo, com dado). |
