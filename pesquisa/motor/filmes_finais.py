@@ -1,4 +1,4 @@
-"""Os 6 filmes do app (decisão de 17/11/2026, pesquisa/filmes_finais.md): cada um é um filme do motor espectral
+"""Os filmes do app (decisão de 17/11/2026; 12 filmes desde 19/11; refinados em 07/12/2026 pelo consenso das referências, pesquisa/consenso_52.md, pesquisa/filmes_finais.md): cada um é um filme do motor espectral
 (a física) + uma identidade (curva, cor por faixa, tom nas sombras e nas luzes), assada numa única tabela 3D.
 O grão não vai na tabela: é o grão do app, com a quantidade padrão de cada filme.
 
@@ -39,6 +39,8 @@ def curva(v, A):
 
 
 def identidade(x, A):
+    if A.get('expo'):   # o jeito de expor de cada filme (52, 07/12/2026): RNI e Labbet dão o cinza médio entre 48 e 68
+        x = x * 2.0 ** A['expo']
     if A.get('pb'):
         x = np.repeat((x @ [0.2126, 0.7152, 0.0722])[..., None], 3, -1)
     x = x * np.array(A.get('calor', [1, 1, 1]))
@@ -62,23 +64,23 @@ def identidade(x, A):
 
 FILMES = [
     dict(id='portrait400', nome='Portrait 400', inspirado='Kodak Portra 400', base='kp400', grao=0.22,
-         nota='luz dourada, pele que brilha, verdes quentes', luzes=0.4, calor=[1.08, 1.0, 0.88], contraste=1.16, preto=0.02, branco=0.985, sat=1.10,
-         faixas=[(55, 6, 1.18, 22), (115, -12, 0.95, 30), (250, -6, 0.95, 30)], sombra=(1, -1), luz=(3, 14)),
+         nota='luz dourada, pele que brilha, verdes frescos', luzes=0.4, calor=[1.08, 1.0, 0.88], contraste=1.16, preto=0.02, branco=0.985, sat=0.98, expo=0.45,
+         faixas=[(55, 3, 1.15, 22), (120, 17, 0.95, 28), (250, -6, 0.95, 30)], sombra=(1, -1), luz=(3, 14)),
     dict(id='portrait160', nome='Portrait 160', inspirado='Kodak Portra 160 e na cor de Peter Lindbergh', base='kp160', grao=0.18,
-         nota='retrato íntimo: cor macia, pele natural, luzes cremosas', luzes=0.2, calor=[1.03, 1.0, 0.96], contraste=0.92, preto=0.035, branco=0.97, sat=0.82,
-         faixas=[(45, 4, 1.05, 22), (130, -6, 0.8, 30), (250, -4, 0.8, 30)], sombra=(1, 0), luz=(2, 6)),
+         nota='retrato íntimo: cor macia, pele natural, luzes cremosas', luzes=0.2, calor=[1.03, 1.0, 0.96], contraste=0.92, preto=0.035, branco=0.97, sat=1.12, expo=0.35,
+         faixas=[(45, 13, 1.08, 22), (125, 18, 0.9, 28), (250, -4, 0.85, 30)], sombra=(1, 0), luz=(2, 6)),
     # 19/11/2026: três filmes novos, cada um com uma situação que não tinha dono (pesquisa/filmes_finais.md)
     dict(id='portrait800', nome='Portrait 800', inspirado='Kodak Portra 800', base='kp800', grao=0.36,
          nota='noite e interiores: cor quente e densa, sombras profundas, grão aparente', luzes=0.12, calor=[1.06, 1.0, 0.9], contraste=1.28, preto=0.012, branco=0.965, sat=1.2,
-         faixas=[(22, 2, 1.3, 14), (50, 4, 1.1, 20), (130, -10, 0.78, 30), (250, -8, 1.05, 30)], sombra=(4, 1), luz=(5, 12)),
+         expo=0.1, faixas=[(22, 2, 1.3, 14), (50, 4, 1.1, 20), (125, 14, 0.8, 28), (250, -8, 1.05, 30)], sombra=(4, 1), luz=(5, 12)),
     dict(id='gold200', nome='Gold 200', inspirado='Kodak Gold 200', base='kg200', grao=0.26,
-         nota='álbum de família: sol amarelo, pretos lavados, verdes amarelados', luzes=0.32, calor=[1.06, 1.04, 0.8], contraste=0.98, preto=0.07, branco=0.97, sat=1.0,
-         faixas=[(70, -8, 1.35, 22), (45, 6, 1.06, 18), (120, -20, 0.85, 30), (240, -12, 0.72, 32)], sombra=(2, 9), luz=(-2, 18)),
+         nota='álbum de família: sol amarelo, pretos lavados, verdes amarelados', luzes=0.32, calor=[1.06, 1.04, 0.8], contraste=0.98, preto=0.07, branco=0.97, sat=0.92, expo=0.4,
+         faixas=[(70, -8, 1.35, 22), (45, 4, 1.06, 18), (120, -10, 0.88, 30), (240, -12, 0.72, 32)], sombra=(2, 9), luz=(-2, 18)),
     dict(id='editorial100', nome='Editorial 100', inspirado='Kodak Ektachrome E100 e na cor de Steven Meisel', base='ka100', grao=0.12,
-         nota='retrato de revista: pele luminosa, pretos profundos, cor controlada', luzes=0.4, calor=[1.0, 1.0, 1.0], contraste=1.34, preto=0.0, branco=0.99, sat=1.05,
+         nota='retrato de revista: pele luminosa, pretos profundos, cor controlada', luzes=0.4, calor=[1.0, 1.0, 1.0], contraste=1.34, preto=0.0, branco=0.99, sat=1.05, expo=0.1,
          faixas=[(45, 3, 0.92, 20), (15, -3, 1.2, 18), (250, -6, 1.15, 30), (130, -4, 0.9, 30)], sombra=(0, -3), luz=(2, 6)),
     dict(id='chrome100', nome='Chrome 100', inspirado='Kodak Ektar 100', base='ke100', grao=0.12,
-         nota='cor densa, azul profundo, contraste firme', luzes=0.3, calor=[0.98, 1.0, 1.03], contraste=1.35, preto=0.0, branco=1.0, sat=1.15,
+         nota='cor densa, azul profundo, contraste firme', luzes=0.3, calor=[0.98, 1.0, 1.03], contraste=1.35, preto=0.0, branco=1.0, sat=1.15, expo=-0.05,
          faixas=[(270, -8, 1.35, 30), (35, 0, 0.82, 18), (60, 0, 0.9, 20)], sombra=(-1, -5), luz=(0, 1)),
     dict(id='vivid50', nome='Vivid 50', inspirado='Fujichrome Velvia 50 (sobre a base do cromo E100)', base='ka100', grao=0.1,
          nota='paisagem: verdes esmeralda, azuis profundos, cor intensa', luzes=0.2, calor=[1.03, 1.0, 0.97], contraste=1.5, preto=0.0, branco=1.0, sat=1.48,
@@ -87,8 +89,8 @@ FILMES = [
          nota='rua em cor: vermelhos quentes, sombras densas, luz que conta história', luzes=0.35, calor=[1.06, 1.0, 0.9], contraste=1.38, preto=0.0, branco=0.985, sat=0.98,
          faixas=[(22, 0, 1.15, 10), (50, 4, 0.82, 16), (65, -4, 0.9, 18), (130, -14, 0.75, 30), (250, 6, 1.05, 30)], sombra=(1, -3), luz=(3, 11)),
     dict(id='pro400', nome='Pro 400', inspirado='Fuji Pro 400H', base='kp160', grao=0.18,
-         nota='verdes para o ciano, ar leve, brancos limpos', luzes=0.45, calor=[0.97, 1.0, 1.03], contraste=0.82, preto=0.025, branco=1.0, sat=1.0,
-         faixas=[(135, 30, 1.2, 26), (230, -10, 1.15, 30), (40, -6, 0.9, 20)], sombra=(-6, -2), luz=(-2, 1)),
+         nota='verdes para o ciano, ar leve, brancos limpos', luzes=0.45, calor=[0.97, 1.0, 1.03], contraste=0.6, preto=0.025, branco=1.0, sat=1.0, expo=0.4,
+         faixas=[(135, 30, 1.2, 26), (230, -10, 1.15, 30), (45, 16, 0.95, 20)], sombra=(-6, -2), luz=(-2, 1)),
     dict(id='tungsten800', nome='Tungsten 800', inspirado='CineStill 800T', base='cs800t', grao=0.32,
          nota='noite de cinema: sombras azul-petróleo, luzes laranja com halo', luzes=0.3, contraste=1.3, preto=0.015, branco=0.99, sat=1.12,
          faixas=[(60, -10, 1.2, 25), (250, -14, 1.2, 35), (130, 25, 0.8, 35)], sombra=(-13, -15), luz=(9, 15)),
