@@ -1,6 +1,6 @@
 // Revela: funciona sem internet. Rede primeiro (a versão nova chega na hora), cache quando estiver sem rede.
 // Mude a versão a cada publicação.
-const CACHE = 'revela-55.1';
+const CACHE = 'revela-56';
 const BASE = ['./', 'index.html', 'app.js', 'render.js', 'manifest.webmanifest', 'icone-marca.png', 'icone-192.png', 'icone-512.png',
   'core.js', 'icons.js', 'importar.js', 'exif.js', 'vendor/libheif-bundle.mjs', 'vendor/libraw/index.js', 'vendor/libraw/worker.js', 'vendor/libraw/libraw.js', 'vendor/libraw/libraw.wasm', 'filmes/indice.json',
   'fontes/InstrumentSerif-400.woff2', 'fontes/Antonio-500.woff2', 'fontes/Antonio-600.woff2', 'fontes/Antonio-700.woff2', 'fontes/InstrumentSerif-400i.woff2'];

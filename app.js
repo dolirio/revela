@@ -275,21 +275,52 @@ function valida(x) {   // nunca confia no que vem de fora: só chaves do padrão
 }
 // Importar (08/12/2026): o código de uma receita do Revela, um preset do Lightroom (.lrtemplate ou .xmp de ajustes) ou o
 // texto de uma receita de câmera da Fujifilm. O tipo é descoberto pelo conteúdo (importar.js).
+// (56) cópia de segurança: todas as receitas num arquivo só (.json), para guardar ou levar para outro aparelho
+function guardaTodas() {
+  const l = lerMinhas(); if (!l.length) { aviso('Ainda não há receitas para guardar'); return; }
+  const d = new Date(), quando = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const j = { revela: 'receitas', v: 1, quando, receitas: l.map(({ n, s, o }) => ({ n, s, ...(o ? { o } : {}) })) };
+  const f = new File([JSON.stringify(j, null, 1)], `revela-receitas-${quando}.json`, { type: 'application/json' });
+  fechaFolha();
+  (nativo() ? compartilha([f]) : salva([f])).then(() => { if (!nativo()) aviso(`${l.length} receitas guardadas em ${f.name}`); }).catch(() => aviso('Não consegui guardar o arquivo'));
+}
+function lerPacote(txt) {   // o arquivo da cópia de segurança; nunca confia no conteúdo (valida cada receita)
+  try {
+    const j = JSON.parse(txt); if (j?.revela !== 'receitas' || !Array.isArray(j.receitas)) return null;
+    return j.receitas.slice(0, 500).filter((r) => r && typeof r === 'object').map((r) => ({ n: String(r.n || 'Receita').slice(0, 32), s: valida(r.s || {}), ...(ORIGEM[r.o] ? { o: r.o } : {}) }));
+  } catch { return null; }
+}
+function trazPacote(lista) {   // junta com as que já estão no aparelho; repetidas (mesmo nome e mesma edição) não entram de novo
+  const atual = lerMinhas(), ja = new Set(atual.map((m) => m.n + '|' + JSON.stringify(m.s)));
+  const novas = lista.filter((m) => !ja.has(m.n + '|' + JSON.stringify(m.s))).map((m, i) => ({ id: Date.now().toString(36) + i, ...m }));
+  if (novas.length && !gravarMinhas([...atual, ...novas])) return;
+  fechaFolha(); catAtual = 'minhas'; montaCats(); montaFaixa();
+  const rep = lista.length - novas.length, pl = (n, um, varios) => (n === 1 ? um : varios);
+  aviso(novas.length ? `${novas.length} ${pl(novas.length, 'receita trazida', 'receitas trazidas')}` + (rep ? ` (${rep} ${pl(rep, 'já estava aqui', 'já estavam aqui')})` : '') : 'Essas receitas já estavam aqui');
+}
 function colarCodigo() {
-  folha(`<div class="ficha"><h3>Importar receita</h3><p class="alma">Cole o código de uma receita do Revela ou o texto de uma receita da Fujifilm, ou escolha um preset do Lightroom (.xmp ou .lrtemplate).</p>
+  const total = lerMinhas().length;
+  folha(`<div class="ficha"><h3>Importar receita</h3><p class="alma">Cole o código de uma receita do Revela ou o texto de uma receita da Fujifilm, ou escolha um preset do Lightroom (.xmp ou .lrtemplate) ou uma cópia de segurança do Revela (.json).</p>
     <textarea class="campo codigo" rows="4" placeholder="RV1.…  ou  Film Simulation: Classic Chrome…" aria-label="Código ou receita"></textarea>
     <input class="campo" id="impNome" placeholder="Nome da receita" maxlength="32" aria-label="Nome da receita">
-    <input type="file" id="impArq" accept=".xmp,.lrtemplate,.txt" hidden>
-    <div class="botoes"><button class="sec" id="impEscolhe">Escolher arquivo</button><button class="fecha">Cancelar</button><button class="pri">Guardar receita</button></div></div>`);
+    <input type="file" id="impArq" accept=".xmp,.lrtemplate,.txt,.json,application/json" hidden>
+    <div class="botoes"><button class="sec" id="impEscolhe">Escolher arquivo</button><button class="fecha">Cancelar</button><button class="pri">Guardar receita</button></div>
+    ${total ? `<div class="copia"><p>Cópia de segurança: todas as receitas num arquivo, para guardar ou levar para outro aparelho. Para trazer de volta, escolha esse arquivo aqui em cima.</p><button class="linkBtn" id="impTodas">Guardar todas as receitas (${total})</button></div>` : ''}</div>`);
+  if (total) $('impTodas').onclick = guardaTodas;
   const ta = folhaEl.querySelector('textarea'), nome = $('impNome'); let arqNome = '';
   setTimeout(() => ta.focus(), 50);
   navigator.clipboard?.readText?.().then((x) => { if (!ta.value && x && (/RV1\./.test(x) || importar(x))) { ta.value = x.trim(); ta.dispatchEvent(new Event('input')); } }).catch(() => {});
   ta.addEventListener('input', () => { const r = importar(ta.value, arqNome); if (r?.nome && !nome.value) nome.value = r.nome.slice(0, 32); });
   $('impEscolhe').onclick = () => $('impArq').click();
-  $('impArq').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; arqNome = f.name; ta.value = await f.text(); nome.value = ''; ta.dispatchEvent(new Event('input')); };
+  $('impArq').onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return; const txt = await f.text();
+    const pac = lerPacote(txt); if (pac) { trazPacote(pac); return; }   // cópia de segurança: traz todas de uma vez
+    arqNome = f.name; ta.value = txt; nome.value = ''; ta.dispatchEvent(new Event('input'));
+  };
   folhaEl.querySelector('.fecha').onclick = fechaFolha;
   folhaEl.querySelector('.pri').onclick = () => {
     let m;
+    const pac = lerPacote(ta.value); if (pac) { trazPacote(pac); return; }
     if (/RV1\./.test(ta.value)) { const r = decodifica(ta.value); if (!r) { aviso('Esse código não é de uma receita do Revela'); return; } m = { id: Date.now().toString(36), n: nome.value.trim() || r.n, s: r.s, o: 'revela' }; }
     else {
       const r = importar(ta.value, arqNome);
