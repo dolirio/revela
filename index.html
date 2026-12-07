@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Revela</title>
-<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="icon" href="icone-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
@@ -336,9 +336,9 @@
   #vazio .borda { display: none; }
   #vazio button { background: var(--text); color: var(--inverso); border: 0; font-weight: 600; }
   .marca { font-family: var(--serif); font-weight: 400; letter-spacing: .02em; font-size: 22px; color: var(--text); text-transform: none; display: inline-flex; align-items: center; gap: 8px; }
-  .marca img { display: block; width: 26px; height: auto; }
+  .marca img { display: block; width: 28px; height: 28px; border-radius: 7px; }
   body:not(.com-foto) .marca { visibility: hidden; }   /* nas boas-vindas o nome já está grande no centro */
-  #vazio .simbolo { width: 104px; height: auto; margin: 0 0 -4px; }
+  #vazio .simbolo { width: 112px; height: 112px; margin: 0 0 4px; border-radius: 26px; }
   .simbolo.claro, .marca img.claro { display: none; }
   @media (prefers-color-scheme: light) { .simbolo.escuro, .marca img.escuro { display: none; } .simbolo.claro, .marca img.claro { display: block; } }
   /* Luz, Cor e Detalhe: a segunda linha com os controles (no celular só o escolhido aparece) */
@@ -388,7 +388,7 @@
   <div class="grp">
     <button class="ib" id="bAbrir" title="Abrir foto" aria-label="Abrir foto"></button>
     <button class="ib" id="bEnquadrar" title="Enquadrar: cortar, girar, endireitar, perspectiva e lente" aria-label="Enquadrar" disabled></button>
-    <span class="marca"><img class="escuro" src="icone-desenho.svg" alt="" width="26" height="22"><img class="claro" src="icone-desenho-claro.svg" alt="" width="26" height="22">Revela</span>
+    <span class="marca"><img src="icone-marca.png" alt="" width="28" height="28">Revela</span>
   </div>
   <div class="grp">
     <button class="ib" id="bDesfazer" title="Desfazer" aria-label="Desfazer" disabled></button>
@@ -403,11 +403,11 @@
   <canvas id="tela"></canvas>
   <div id="vazio">
     <span class="borda">REVELA 400 &nbsp;▸ 1 &nbsp;▸ 2 &nbsp;▸ 3</span>
-    <img class="simbolo escuro" src="icone-desenho.svg" alt=""><img class="simbolo claro" src="icone-desenho-claro.svg" alt="">
+    <img class="simbolo" src="icone-marca.png" alt="">
     <h1>Revela</h1>
     <p>Sua foto digital, revelada em filme.</p>
     <button id="bAbrir2">Abrir uma foto</button>
-    <small class="versao">versão 52 · 07/12/2026</small>
+    <small class="versao">versão 52.1 · 07/12/2026</small>
   </div>
   <div id="selo">ORIGINAL</div>
   <div id="aviso"></div>
