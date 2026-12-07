@@ -7,13 +7,13 @@ const { chromium, devices } = require('playwright');
     await p.goto('http://127.0.0.1:8765/'); await p.waitForTimeout(1500); await p.setInputFiles('#arquivo', F + '/p31.jpg'); await p.waitForTimeout(2500);
     await clica('.film >> nth=3'); await p.waitForTimeout(300);
     await clica('#bExportar'); await p.waitForTimeout(400);
-    r[nome] = { compartilharVisivel: await p.locator('#folha .comp').count(), padrao: await p.locator('#folha .formatos .on b').textContent() };
+    r[nome] = { compartilharVisivel: await p.locator('#folha .comp').count(), padrao: await p.locator('#folha .seg[data-k=formato] .on').textContent(), substituir: await p.locator('#folha .seg[data-k=destino]').count() };
     await p.screenshot({ path: `${out}/fmt_${nome}.png` });
-    await clica('#folha .formatos button[data-f="png"]');
+    await clica('#folha .seg[data-k=formato] button[data-v="png"]');
     const [d1] = await Promise.all([p.waitForEvent('download', { timeout: 90000 }), clica('#folha .salva')]); r[nome].png = d1.suggestedFilename(); await d1.saveAs(`${out}/fmt_${nome}.png.out`);
-    await p.waitForTimeout(800); await clica('#bExportar'); await p.waitForTimeout(400);
-    r[nome].lembrou = await p.locator('#folha .formatos .on b').textContent();
-    await clica('#folha .formatos button[data-f="jpeg"]');
+    await p.waitForTimeout(800); await p.evaluate(() => document.getElementById('feito')?.classList.remove('on')); await clica('#bExportar'); await p.waitForTimeout(400);
+    r[nome].lembrou = await p.locator('#folha .seg[data-k=formato] .on').textContent();
+    await clica('#folha .seg[data-k=formato] button[data-v="jpeg"]');
     const [d2] = await Promise.all([p.waitForEvent('download', { timeout: 90000 }), clica('#folha .salva')]); r[nome].jpg = d2.suggestedFilename(); await d2.saveAs(`${out}/fmt_${nome}.jpg.out`);
     await p.close();
   }

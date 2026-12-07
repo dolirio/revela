@@ -435,6 +435,51 @@
   .amostra.nenhuma { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); position: relative; }
   .amostra.nenhuma::after { content: ''; position: absolute; left: 3px; right: 3px; top: 50%; height: 1.5px; background: var(--muted); transform: rotate(-45deg); }
   #g_tons .ctl { padding-top: 6px; }
+  /* ================= Abertura (55, 09/12/2026): a luz de segurança do laboratório atrás do ícone, respirando devagar =================
+     Tela inteira (sem o painel), o nome grande, o botão vermelho e o crédito no rodapé. */
+  body:not(.com-foto) #painel { display: none; }
+  body:not(.com-foto) header .grp:first-child .ib { visibility: hidden; }
+  #vazio { max-width: 340px; gap: 14px; }
+  #vazio .luzseg { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(62% 42% at 50% 34%, #C8102E4d, transparent 70%); animation: respira 6s ease-in-out infinite; }
+  @media (prefers-color-scheme: light) { #vazio .luzseg { background: radial-gradient(62% 42% at 50% 34%, #C8102E1f, transparent 70%); } }
+  @keyframes respira { 50% { opacity: .55; } }
+  @media (prefers-reduced-motion: reduce) { #vazio .luzseg { animation: none; } }
+  #vazio > :not(.luzseg):not(.credito) { position: relative; }
+  #vazio .simbolo { width: 108px; height: 108px; border-radius: 25px; box-shadow: 0 18px 50px #C8102E38; }
+  #vazio h1 { font-size: 100px; line-height: .9; margin-top: 4px; }
+  #vazio p { color: var(--muted); font-size: 15px; }
+  #vazio button { margin-top: 8px; padding: 14px 30px; font-size: 17px; letter-spacing: .06em; }
+  #vazio .credito { position: absolute; left: 0; right: 0; bottom: calc(16px + var(--safe-b)); font-size: 12px; line-height: 1.55; color: var(--muted); }
+  #vazio .credito b { color: var(--text); font-weight: 600; }
+  #vazio .credito .versao { display: inline; margin: 0; font-size: inherit; letter-spacing: 0; color: inherit; }
+  @media (max-height: 560px) { #vazio h1 { font-size: 72px; } #vazio .simbolo { width: 84px; height: 84px; } }
+  /* Intensidade (55): o nome aparece junto da barra, embaixo dos filmes */
+  #cIntensidade .grupo.unico .ctl label { display: block; order: -2; flex: none; font-size: 13px; color: var(--muted); }
+  @media (min-width: 900px) { #cIntensidade .grupo.unico .ctl label { order: 0; } }
+  /* Atmosfera (55): difusão e esmaecer ficam no "Ajuste fino" */
+  .grupo:not(.abre-fino) .subs button.fino { display: none; }
+  .subs .maisfino { flex: none; padding: 5px 11px; border-radius: 999px; font-family: var(--cond); font-weight: 600; font-size: 13.5px; letter-spacing: .03em; text-transform: uppercase; color: var(--faint); white-space: nowrap; }
+  /* receitas (55): de onde veio (Lightroom, Fuji, código do Revela), num selo pequeno sobre a miniatura */
+  .film { position: relative; }
+  .film .origem { position: absolute; top: 5px; left: 5px; font: 600 9.5px/1 var(--cond); letter-spacing: .05em; font-style: normal; background: #000b; color: #fff; padding: 3px 5px; border-radius: 4px; pointer-events: none; }
+  /* exportar (55): arquivo, tamanho e formato em botões de escolha; data e câmera; salvar */
+  .ficha.exp .alma { margin-bottom: 4px; }
+  .linhaExp { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0; }
+  .linhaExp > span { font-family: var(--cond); font-weight: 600; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .seg { display: flex; background: var(--raise); border-radius: 999px; padding: 3px; }
+  .seg button { font-family: var(--cond); font-weight: 600; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; padding: 7px 13px; border-radius: 999px; color: var(--muted); }
+  .seg button.on { background: var(--seg); color: #fff; }
+  .seg button:disabled { opacity: .3; }
+  .marcar { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; font-size: 14px; color: var(--text); cursor: pointer; }
+  .marcar input { width: 20px; height: 20px; accent-color: var(--seg); margin: 0; flex: none; }
+  .marcar small { color: var(--muted); }
+  .ficha.exp .botoes { margin-top: 16px; } .ficha.exp .botoes button { flex: 1; }
+  .ficha.exp .lote { display: block; margin: 12px auto 0; font-size: 13px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; }
+  /* depois de salvar: oferta de abrir a próxima foto */
+  #feito { position: absolute; left: 50%; bottom: 16px; transform: translate(-50%, 8px); z-index: 12; display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100% - 32px);
+    background: var(--cartao, var(--raise)); color: var(--text); border-radius: 14px; padding: 9px 9px 9px 16px; font-size: 13px; box-shadow: 0 8px 30px #0006; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+  #feito.on { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+  #feito button { flex: none; background: var(--seg); color: #fff; border-radius: 10px; padding: 8px 12px; font-family: var(--cond); font-weight: 600; font-size: 13.5px; letter-spacing: .04em; text-transform: uppercase; }
 </style>
 </head>
 <body>
@@ -454,12 +499,12 @@
 <main id="palco">
   <canvas id="tela"></canvas>
   <div id="vazio">
-    <span class="borda">REVELA 400 &nbsp;▸ 1 &nbsp;▸ 2 &nbsp;▸ 3</span>
+    <div class="luzseg" aria-hidden="true"></div>
     <img class="simbolo" src="icone-marca.png" alt="">
     <h1>Revela</h1>
     <p>Sua foto digital, revelada em filme.</p>
     <button id="bAbrir2">Abrir uma foto</button>
-    <small class="versao">versão 54 · 08/12/2026</small>
+    <small class="credito">elaborado por <b>@doliriovilela</b><br>inspirado em filmes reais · <span class="versao">versão 55 · 09/12/2026</span></small>
   </div>
   <div id="selo">ORIGINAL</div>
   <div id="aviso"></div>
