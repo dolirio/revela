@@ -55,7 +55,7 @@ const RECEITAS = [
     s: { filme: 'portrait400', flash: 0.7, flashEstilo: 'digital', grao: 0.2 } },
 ];
 // campos que uma receita controla (voltam ao padrão quando a receita não diz nada sobre eles)
-const DA_RECEITA = ['puxar', 'vencido', 'poeira', 'luzVazada', 'cenaTemp', 'cenaMatiz', 'exposicao', 'graoTipo', 'difusao', 'flash', 'flashEstilo', 'amplCeu'];
+const DA_RECEITA = ['variacao', 'analogico', 'lenteAntiga', 'puxar', 'vencido', 'poeira', 'luzVazada', 'cenaTemp', 'cenaMatiz', 'exposicao', 'graoTipo', 'difusao', 'flash', 'flashEstilo', 'amplCeu'];
 function aplicaReceita(r) {
   const f = filmes.find((x) => x.meta.id === r.s.filme), a = f?.meta.analogico || {};
   for (const k of DA_RECEITA) s[k] = PADRAO[k];
@@ -73,6 +73,7 @@ const PADRAO = {
   // ajustes finos (depois do filme) e geometria
   brilho: 0, contraste: 0, realces: 0, sombras: 0, brancos: 0, pretos: 0, esmaecer: 0, saturacao: 0, vibracao: 0, pele: 0,
   clareza: 0, nitidez: 0, vinheta: 0, difusao: 0, hsl: HSL0, curvas: null,
+  analogico: 0, lenteAntiga: 0, variacao: 'padrao',   // estudo do RNI (07/12/2026): o "jeito de filme" numa barra, a lente antiga e as variações do filme
   giro: 0, espelho: 0, endireitar: 0, corte: null, proporcao: 'livre', perspV: 0, perspH: 0, lente: 0,
   // ampliação (laboratório) e flash: o assunto marcado (fração do quadro) e o horizonte valem para os dois
   assunto: null, horizonte: 0.42, amplCeu: 0, flash: 0, flashAlcance: 0.5, flashEstilo: 'anos90',
@@ -393,6 +394,8 @@ const CTL = {
   nitidez: { n: 'Nitidez', min: -1, max: 1, passo: 0.01, fmt: (v) => (Math.abs(v) < 0.005 ? '0' : v < 0 ? 'papel ' + Math.round(-v * 100) : '+' + Math.round(v * 100)) },   // como no RNI: − = maciez da cópia em papel
   vinheta: { n: 'Vinheta', min: -1, max: 1, passo: 0.01, fmt: (v) => (Math.abs(v) < 0.005 ? '0' : (v < 0 ? 'clara ' : 'escura ') + Math.round(Math.abs(v) * 100)) },
   difusao: { n: 'Difusão', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) },
+  analogico: { n: 'Analógico', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) },   // maciez + brilho nas luzes + preto aberto
+  lenteAntiga: { n: 'Lente antiga', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) },
   flash: { n: 'Flash', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) },
   amplCeu: { n: 'Céu', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) },
   flashAlcance: { n: 'Alcance do flash', min: 0, max: 1, passo: 0.01, fmt: (v) => (v < 0.34 ? 'perto ' : v > 0.66 ? 'longe ' : '') + Math.round(v * 100) },
@@ -481,9 +484,19 @@ const novo = () => Math.floor(Math.random() * 1000) + 1;
 dado('grao', 'textura de grão', () => { s.semente = Math.random(); if (!s.grao) s.grao = filmeAtual()?.meta.analogico?.grao || 0.3; });
 // revelação: o que o laboratório e o tempo fazem com o filme (vale para qualquer filme)
 // revelação: mora junto do filme (aba Filmes), numa linha Intensidade · Puxar · Vencido
-controle('puxar', $('cIntensidade'));
-controle('vencido', $('cIntensidade'));
-dado('vencido', 'tonalidade de rolo vencido', () => { s.sorteVenc = novo(); if (!s.vencido) s.vencido = 0.5; });
+// variações do filme (como no RNI: v.2, Warm, Faded, HC…): um toque, em vez das barras de Puxar e Vencido.
+// Somam por cima da edição (não apagam o que você mexeu) e valem também no Digital.
+const VARIACOES_UI = [
+  { id: 'padrao', n: 'Padrão' }, { id: 'quente', n: 'Quente' }, { id: 'frio', n: 'Frio' }, { id: 'lavado', n: 'Lavado' },
+  { id: 'forte', n: 'Forte' }, { id: 'puxado', n: 'Puxado' }, { id: 'vencido', n: 'Vencido' },
+];
+{ const w = document.createElement('div'); w.className = 'variacoes'; w.id = 'variacoes'; w.setAttribute('role', 'radiogroup'); w.setAttribute('aria-label', 'Variação do filme');
+  for (const o of VARIACOES_UI) {
+    const b = document.createElement('button'); b.textContent = o.n; b.dataset.v = o.id;
+    b.onclick = () => { if (s.variacao === o.id) return; s.variacao = o.id; sincroniza(); desenha(); memoriza(); };
+    w.append(b);
+  }
+  $('cIntensidade').prepend(w); }
 controle('luzVazada', $('p-analogico'));
 dado('luzVazada', 'luz vazada', () => { s.sorteLuz = novo(); if (!s.luzVazada) s.luzVazada = 0.5; });
 escolha('luzTipo', LUZES, $('p-analogico'));
@@ -491,6 +504,8 @@ controle('poeira', $('p-analogico'));
 dado('poeira', 'poeira', () => { s.sorte = novo(); if (!s.poeira) s.poeira = 0.5; });
 for (const k of ['brilho', 'contraste', 'realces', 'sombras', 'brancos', 'pretos', 'esmaecer', 'saturacao', 'vibracao', 'pele', 'clareza', 'nitidez', 'vinheta']) controle(k, $('p-ajustes'));
 controle('difusao', $('p-analogico'));
+controle('analogico', $('p-analogico'));
+controle('lenteAntiga', $('p-analogico'));
 controle('flash', $('p-analogico')); controle('flashAlcance', $('p-analogico'));
 { const d = document.createElement('small'); d.className = 'dica'; d.id = 'dicaFlash'; d.textContent = 'Toque no assunto · arraste a alça do círculo para o alcance'; $('p-analogico').append(d); }
 // estilos de flash (como no Prequel): escolhas rápidas, cada uma muda a força no assunto, a queda do fundo e a cor
@@ -780,21 +795,19 @@ const GRUPOS = {
     { id: 'seletivo', n: 'Seletivo', el: ['#g_sel'], sec: 'Seletivo', muda: () => (s.pontos || []).length > 0 },
     ...(RETRATO ? [{ id: 'retrato', n: 'Retrato', el: ['#g_retrato'], muda: () => !!s.rosto }] : []),
   ],
-  'p-analogico': [
+  'p-analogico': [   // reorganizado em 07/12/2026 (estudo do RNI): textura, luz, lente e laboratório
     { id: 'grao', n: 'Grão', el: ['grao', 'graoTamanho', '#e_graoTipo'], sec: 'Textura', muda: () => Math.abs(s.grao - padraoDe('grao')) > 1e-6 || Math.abs(s.graoTamanho - padraoDe('graoTamanho')) > 1e-6 || s.graoTipo !== 'classico' },
     { id: 'poeira', n: 'Poeira', el: ['poeira'] },
-    { id: 'esmaecer', n: 'Esmaecer', el: ['esmaecer'] },
-    { id: 'halacao', n: 'Halação', el: ['halacao'], sec: 'Luz' },
-    { id: 'difusao', n: 'Difusão', el: ['difusao'] },
-    { id: 'vinheta', n: 'Vinheta', el: ['vinheta'] },
+    { id: 'analogico', n: 'Analógico', el: ['analogico', 'difusao', 'esmaecer'], sub: true, sec: 'Luz' },
+    { id: 'halacao', n: 'Halação', el: ['halacao'] },
     { id: 'luzvazada', n: 'Luz vazada', el: ['luzVazada', '#e_luzTipo'] },
     { id: 'flash', n: 'Flash', el: ['#e_flashEstilo', 'flash', 'flashAlcance', '#dicaFlash'], muda: () => s.flash > 0 },
+    { id: 'vinheta', n: 'Vinheta', el: ['vinheta'], sec: 'Lente' },
+    { id: 'lenteantiga', n: 'Lente antiga', el: ['lenteAntiga'] },
     { id: 'ceu', n: 'Céu', el: ['amplCeu', '#dicaCeu'], sec: 'Laboratório', muda: () => s.amplCeu > 0 },
   ],
-  cIntensidade: [   // aba Filmes: o que acontece COM o filme (sem filme, Puxar e Vencido agem na foto digital)
+  cIntensidade: [   // aba Filmes: as variações (botões) e a intensidade do filme
     { id: 'intensidade', n: 'Intensidade', el: ['intensidade'] },
-    { id: 'puxar', n: 'Puxar', el: ['puxar'] },
-    { id: 'vencido', n: 'Vencido', el: ['vencido'] },
   ],
 };
 const grupoAtivo = {};
@@ -850,11 +863,10 @@ function sincronizaFerramentas() {
       if (g.id === 'retrato' && b) b.hidden = !temRetrato;
     }
     if (grupoAtivo[pag] === 'retrato' && !temRetrato) mostraGrupo(pag, grupos[0].id);
-    if (pag === 'cIntensidade') {   // sem filme não há intensidade: ficam Puxar e Vencido
+    if (pag === 'cIntensidade') {   // sem filme não há intensidade: ficam só as variações
       const temFilme = !!filmeAtual();
       $(pag).querySelector('.ferramentas button[data-g="intensidade"]').hidden = !temFilme;
       $(pag).querySelector('.grupo[data-g="intensidade"]').style.display = temFilme ? '' : 'none';
-      if (!temFilme && grupoAtivo[pag] === 'intensidade') mostraGrupo(pag, 'puxar');
     }
   }
   if (typeof sincronizaHsl === 'function') { sincronizaHsl(); }
@@ -865,6 +877,7 @@ function sincronizaFerramentas() {
 function sincroniza() {
   for (const k of Object.keys(CTL)) { const r = $('r_' + k); if (r) { r.value = s[k]; $('o_' + k).textContent = CTL[k].fmt(s[k]); } }
   document.querySelectorAll('input[type=range]').forEach(pintaBarra);
+  document.querySelectorAll('#variacoes button').forEach((b) => b.classList.toggle('on', b.dataset.v === (s.variacao || 'padrao')));
   for (const [k, ops] of [['luzTipo', LUZES], ['graoTipo', GRAOS], ['flashEstilo', FLASHES_UI]]) {
     const e = $('e_' + k); if (!e) continue;
     e.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === s[k]));
@@ -1527,8 +1540,10 @@ function aviso(t, cartao) {   // cartao = { titulo, sub }: o cartão do filme ou
     for (const [cls, txt] of [['titulo', cartao.titulo], ['sub', cartao.sub], ['txt', t]]) if (txt) { const e = document.createElement('span'); e.className = cls; e.textContent = txt; a.append(e); }
   } else a.textContent = t;
   a.style.opacity = t ? 1 : 0;
-  clearTimeout(tAviso); if (t) tAviso = setTimeout(() => (a.style.opacity = 0), cartao ? 3600 : 2600);
+  clearTimeout(tAviso); if (t) tAviso = setTimeout(() => (a.style.opacity = 0), cartao ? 2000 : 2600);
 }
+// o cartão do filme não atrapalha: some na hora em que você toca a foto ou mexe numa barra
+for (const [alvo, ev] of [[$('palco'), 'pointerdown'], [document, 'input']]) alvo.addEventListener(ev, () => { const a = $('aviso'); if (a.classList.contains('cartao')) { clearTimeout(tAviso); a.style.opacity = 0; } }, true);
 
 // ------------------------------------------------------------ início
 pronto = true;
