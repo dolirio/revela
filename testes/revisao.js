@@ -15,15 +15,15 @@ const { chromium, devices } = require('playwright');
     for (const n of ['Portrait 400', 'Portrait 160', 'Editorial 100', 'Chrome 100', 'Chrome 64', 'Pro 400', 'Tungsten 800', 'Silver 400', 'Silver Portrait']) { await p.locator('.film', { hasText: n }).first().click(); await p.waitForTimeout(250); }
     await p.locator('.film', { hasText: 'Portrait 160' }).first().click(); await p.waitForTimeout(500);
     await clica('.abas button[data-p="ajustes"]');
-    for (const [k, v] of [['exposicao', 0.5], ['cenaTemp', 0.2], ['cenaMatiz', -0.1], ['separacao', 0.7]]) await set(k, v);
+    for (const [k, v] of [['exposicao', 0.5], ['cenaTemp', 0.2], ['cenaMatiz', -0.1]]) await set(k, v);
     r.retratoNaTela = await p.locator('.ferramentas button[data-g="retrato"]').count();
     if (r.retratoNaTela) { await ferr('p-ajustes', 'retrato'); await clica('#bRosto'); const bb = await p.locator('#tela').boundingBox();
     await p.mouse.move(bb.x + bb.width * 0.3, bb.y + bb.height * 0.15); await p.mouse.down(); await p.mouse.move(bb.x + bb.width * 0.7, bb.y + bb.height * 0.6, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(500);
     r.rosto = await p.textContent('#nRosto'); }
     await clica('.abas button[data-p="analogico"]');
     await set('grao', 0.5); await set('halacao', 0.3); await set('luzVazada', 0.4); await set('poeira', -0.6);
-    await clica('#d_grao'); await ferr('p-analogico', 'luzvazada'); await clica('#d_luzVazada'); await clica('#e_luzTipo button:has-text("Dobradiça")'); await ferr('p-analogico', 'poeira'); await clica('#d_poeira');
-    await clica('#bDesfazer'); await clica('#bRefazer');
+    await clica('#d_grao'); await ferr('p-analogico', 'luzvazada'); await clica('#bLuzSorte'); await clica('#bLuzLado'); await ferr('p-analogico', 'textura'); if (await p.locator('.subs button[data-k="poeira"]').isVisible()) await clica('.subs button[data-k="poeira"]'); await clica('#d_poeira');
+    await clica('#bDesfazer'); { const bb = await p.locator('#bDesfazer').boundingBox(); await p.mouse.move(bb.x + 10, bb.y + 10); await p.mouse.down(); await p.waitForTimeout(600); await p.mouse.up(); }   // segurar = refazer
     await clica('#bExportar'); await p.waitForTimeout(400); const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), clica('#folha .salva')]); r.export = dl.suggestedFilename();
     await p.waitForTimeout(800);
     await p.setInputFiles('#arquivo', o + '/teste_parede.jpg'); await p.waitForTimeout(3000);

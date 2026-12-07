@@ -36,7 +36,7 @@ const PADRAO = {
   // ajustes finos (depois do filme) e geometria
   brilho: 0, contraste: 0, realces: 0, sombras: 0, brancos: 0, pretos: 0, esmaecer: 0, saturacao: 0, vibracao: 0, pele: 0,
   clareza: 0, nitidez: 0, vinheta: 0, difusao: 0, hsl: HSL0, curvas: null,
-  analogico: 0, lenteAntiga: 0, variacao: 'padrao', tonsSomH: 205, tonsSomS: 0, tonsRealH: 40, tonsRealS: 0, tonsEquil: 0,   // estudo do RNI (07/12/2026): o "jeito de filme" numa barra, a lente antiga e as variações do filme
+  analogico: 0, lenteAntiga: 0, variacao: 'padrao', luzLado: -1, tonsSomH: 205, tonsSomS: 0, tonsRealH: 40, tonsRealS: 0, tonsEquil: 0,   // estudo do RNI (07/12/2026): o "jeito de filme" numa barra, a lente antiga e as variações do filme
   giro: 0, espelho: 0, endireitar: 0, corte: null, proporcao: 'livre', perspV: 0, perspH: 0, lente: 0,
   // ampliação (laboratório) e flash: o assunto marcado (fração do quadro) e o horizonte valem para os dois
   assunto: null, horizonte: 0.42, amplCeu: 0, flash: 0, flashAlcance: 0.5, flashEstilo: 'anos90',
@@ -44,7 +44,6 @@ const PADRAO = {
 };
 // Retrato (marcar o rosto) está guardado na gaveta (18/11/2026, a pedido): a função continua no código e no motor,
 // mas fica fora da tela até a ideia amadurecer. Para voltar, troque para true.
-const RETRATO = false;
 const GEO = ['giro', 'espelho', 'endireitar', 'corte', 'proporcao', 'perspV', 'perspH', 'lente'];
 const POR_FOTO = [...GEO, 'assunto', 'horizonte', 'pontos'];   // a composição é desta foto: não vai para a próxima nem para o lote   // é desta foto: não vai para a próxima nem para o lote
 let s = { ...PADRAO };
@@ -67,9 +66,8 @@ try {
 if ('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.()) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 // ------------------------------------------------------------ ícones
-for (const [id, n] of [['bAbrir', 'open'], ['bDesfazer', 'undo'], ['bRefazer', 'redo'], ['bComparar', 'compare']]) $(id).innerHTML = icon(n);
+for (const [id, n] of [['bAbrir', 'open'], ['bDesfazer', 'undo'], ['bComparar', 'compare']]) $(id).innerHTML = icon(n);
 // várias fotos: duas fotos empilhadas
-$('bLote').innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="14" height="14" rx="2"/><path d="M17 21H5a2 2 0 0 1-2-2V7"/></svg>';
 
 // ------------------------------------------------------------ filmes
 async function carregaFilmes() {
@@ -361,12 +359,12 @@ const CTL = {
   tonsEquil: { n: 'Equilíbrio', min: -1, max: 1, passo: 0.01, fmt: sinal },
   lenteAntiga: { n: 'Lente antiga', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) },
   flash: { n: 'Força', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) },
-  amplCeu: { n: 'Céu', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) },
-  flashAlcance: { n: 'Alcance do flash', min: 0, max: 1, passo: 0.01, fmt: (v) => (v < 0.34 ? 'perto ' : v > 0.66 ? 'longe ' : '') + Math.round(v * 100) },
+  amplCeu: { n: 'Queimar o céu', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) },
+  flashAlcance: { n: 'Alcance', min: 0, max: 1, passo: 0.01, fmt: (v) => (v < 0.34 ? 'perto ' : v > 0.66 ? 'longe ' : '') + Math.round(v * 100) },
   endireitar: { n: 'Endireitar', min: -45, max: 45, passo: 0.1, fmt: (v) => (Math.abs(v) < 0.05 ? '0°' : v.toFixed(1).replace('.', ',') + '°') },
   cenaMatiz: { n: 'Matiz', min: -1, max: 1, passo: 0.01, fmt: sinal },
-  grao: { n: 'Quantidade', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) },
-  graoTamanho: { n: 'Tamanho do grão', min: 0.5, max: 2.5, passo: 0.05, fmt: (v) => v.toFixed(2).replace('.', ',') },
+  grao: { n: 'Grão', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) },
+  graoTamanho: { n: 'Tamanho', min: 0.5, max: 2.5, passo: 0.05, fmt: (v) => v.toFixed(2).replace('.', ',') },
   halacao: { n: 'Halação', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) },
   puxar: { n: 'Puxar', min: -1, max: 3, passo: 0.1, fmt: (v) => (Math.abs(v) < 0.05 ? 'normal' : (v > 0 ? 'puxado +' : 'segurado ') + v.toFixed(1).replace('.', ',')) },
   vencido: { n: 'Vencido', min: 0, max: 1, passo: 0.01, fmt: (v) => (v < 0.01 ? 'novo' : Math.round(v * 100)) },
@@ -398,6 +396,26 @@ function controle(k, pai) {
     if (ult && ult.r === r && i[2] - ult.t < 600) { ult = null; r.dispatchEvent(new Event('dblclick')); if (navigator.vibrate) navigator.vibrate(8); }
     else ult = { r, t: i[2] };   // conta do primeiro toque: o celular pode demorar a redesenhar a foto entre os dois
   }, true); }
+// Tons (simplificado, 08/12/2026): uma cor para as sombras e outra para os realces, tocando na amostra, e uma força só
+const TONS = [[0, 'vermelho'], [28, 'laranja'], [48, 'âmbar'], [95, 'verde'], [175, 'ciano'], [210, 'azul'], [265, 'roxo'], [320, 'magenta']];
+{ const g = document.createElement('div'); g.id = 'g_tons';
+  const linha = (rot, kH, kS) => { const d = document.createElement('div'); d.className = 'tonsLinha'; d.innerHTML = `<label>${rot}</label>`;
+    const nenhum = document.createElement('button'); nenhum.className = 'amostra nenhuma'; nenhum.title = 'sem cor'; nenhum.setAttribute('aria-label', rot + ': sem cor');
+    nenhum.onclick = () => { s[kS] = 0; sincroniza(); desenha(); memoriza(); }; d.append(nenhum);
+    for (const [h, n] of TONS) { const b = document.createElement('button'); b.className = 'amostra'; b.dataset.h = h; b.dataset.k = kH; b.style.background = `hsl(${h} 70% 50%)`; b.title = n; b.setAttribute('aria-label', rot + ': ' + n);
+      b.onclick = () => { s[kH] = h; if (!s[kS]) s[kS] = Math.max(0.3, s.tonsSomS || 0, s.tonsRealS || 0); sincroniza(); desenha(); memoriza(); }; d.append(b); }
+    g.append(d); };
+  linha('Sombras', 'tonsSomH', 'tonsSomS'); linha('Realces', 'tonsRealH', 'tonsRealS');
+  const w = document.createElement('div'); w.className = 'ctl'; w.innerHTML = '<label for="r_tonsForca">Força</label><output id="o_tonsForca"></output><input type="range" id="r_tonsForca" min="0" max="1" step="0.01">'; g.append(w);
+  const r = w.querySelector('input');
+  r.oninput = () => { const v = +r.value; if (s.tonsSomS > 0 || !s.tonsRealS) s.tonsSomS = v; if (s.tonsRealS > 0) s.tonsRealS = v; $('o_tonsForca').textContent = Math.round(v * 100); desenha(); };
+  r.onchange = memoriza; r.addEventListener('dblclick', () => { s.tonsSomS = 0; s.tonsRealS = 0; sincroniza(); desenha(); memoriza(); });
+  $('p-ajustes').append(g); }
+function sincronizaTons() {
+  const r = $('r_tonsForca'); if (!r) return; const v = Math.max(s.tonsSomS || 0, s.tonsRealS || 0); r.value = v; $('o_tonsForca').textContent = Math.round(v * 100); pintaBarra(r);
+  document.querySelectorAll('#g_tons .tonsLinha').forEach((d, i) => { const kH = i ? 'tonsRealH' : 'tonsSomH', kS = i ? 'tonsRealS' : 'tonsSomS';
+    d.querySelectorAll('.amostra').forEach((b) => b.classList.toggle('on', b.classList.contains('nenhuma') ? !s[kS] : s[kS] > 0 && Math.abs(+b.dataset.h - s[kH]) < 8)); });
+}
 // barra como no RNI: acende o trecho entre o zero e o botão; nas de dois lados, um pontinho marca o zero
 function pintaBarra(r) {
   const mn = +r.min, mx = +r.max, v = +r.value, bi = mn < 0 && mx > 0, z = bi ? (0 - mn) / (mx - mn) : 0, p = (v - mn) / (mx - mn);
@@ -433,11 +451,6 @@ controle('intensidade', $('cIntensidade'));
 // tela enxuta (17/11/2026): Luz, Calor e Matiz; o retrato só no Silver Portrait. O laboratório e o filtro já vêm em cada filme.
 controle('exposicao', $('p-ajustes'));
 controle('cenaTemp', $('p-ajustes')); controle('cenaMatiz', $('p-ajustes'));
-const retrato = document.createElement('div'); retrato.id = 'g_retrato'; $('p-ajustes').prepend(retrato);
-secao(retrato, 'Retrato', 'Destaque do rosto, como na ampliação com máscara');
-{ const w = document.createElement('div'); w.className = 'escolha';
-  w.innerHTML = '<div><button id="bRosto">Marcar o rosto</button></div><small id="nRosto"></small>'; retrato.append(w); }
-controle('separacao', retrato); controle('rostoTam', retrato);
 controle('grao', $('p-analogico')); controle('graoTamanho', $('p-analogico'));
 const GRAOS = [
   { id: 'fino', n: 'Fino', nota: 'Liso e redondo, como os filmes de grão chato (Portra, T-Max)' },
@@ -461,28 +474,21 @@ dado('grao', 'textura de grão', () => { s.semente = Math.random(); if (!s.grao)
 // revelação: mora junto do filme (aba Filmes), numa linha Intensidade · Puxar · Vencido
 // variações do filme (como no RNI: v.2, Warm, Faded, HC…): um toque, em vez das barras de Puxar e Vencido.
 // Somam por cima da edição (não apagam o que você mexeu) e valem também no Digital.
-const VARIACOES_UI = [
-  { id: 'padrao', n: 'Padrão' }, { id: 'quente', n: 'Quente' }, { id: 'frio', n: 'Frio' }, { id: 'lavado', n: 'Lavado' },
-  { id: 'forte', n: 'Forte' }, { id: 'puxado', n: 'Puxado' }, { id: 'vencido', n: 'Vencido' },
-];
-{ const w = document.createElement('div'); w.className = 'variacoes'; w.id = 'variacoes'; w.setAttribute('role', 'radiogroup'); w.setAttribute('aria-label', 'Variação do filme');
-  for (const o of VARIACOES_UI) {
-    const b = document.createElement('button'); b.textContent = o.n; b.dataset.v = o.id;
-    b.onclick = () => { if (s.variacao === o.id) return; s.variacao = o.id; sincroniza(); desenha(); memoriza(); };
-    w.append(b);
-  }
-  $('cIntensidade').prepend(w); }
+// (08/12/2026) a linha de variações saiu: a aba Filmes fica como no RNI, só os filmes e a intensidade
 controle('luzVazada', $('p-analogico'));
-dado('luzVazada', 'luz vazada', () => { s.sorteLuz = novo(); if (!s.luzVazada) s.luzVazada = 0.5; });
-escolha('luzTipo', LUZES, $('p-analogico'));
+{ // luz vazada simplificada: a força, "sortear" (outro tipo e outra forma) e a direção de onde a luz entra
+  const w = document.createElement('div'); w.className = 'escolha'; w.id = 'e_luzAcoes';
+  w.innerHTML = '<div><button id="bLuzSorte">Sortear outra</button><button id="bLuzLado">Direção: automática</button></div><small></small>'; $('p-analogico').append(w);
+  $('bLuzSorte').onclick = () => { s.sorteLuz = novo(); s.luzTipo = LUZES[Math.floor(Math.random() * LUZES.length)].id; if (!s.luzVazada) s.luzVazada = 0.5; sincroniza(); desenha(); memoriza(); };
+  $('bLuzLado').onclick = () => { s.luzLado = ((s.luzLado ?? -1) + 2) % 5 - 1; if (!s.luzVazada) s.luzVazada = 0.5; sincroniza(); desenha(); memoriza(); };
+}
 controle('poeira', $('p-analogico'));
 dado('poeira', 'poeira', () => { s.sorte = novo(); if (!s.poeira) s.poeira = 0.5; });
-for (const k of ['brilho', 'contraste', 'realces', 'sombras', 'brancos', 'pretos', 'esmaecer', 'saturacao', 'vibracao', 'pele', 'clareza', 'nitidez', 'vinheta', 'tonsSomS', 'tonsSomH', 'tonsRealS', 'tonsRealH', 'tonsEquil']) controle(k, $('p-ajustes'));
+for (const k of ['brilho', 'contraste', 'realces', 'sombras', 'brancos', 'pretos', 'esmaecer', 'saturacao', 'vibracao', 'clareza', 'nitidez', 'vinheta']) controle(k, $('p-ajustes'));
 controle('difusao', $('p-analogico'));
 controle('analogico', $('p-analogico'));
 controle('lenteAntiga', $('p-analogico'));
 controle('flash', $('p-analogico')); controle('flashAlcance', $('p-analogico'));
-{ const d = document.createElement('small'); d.className = 'dica'; d.id = 'dicaFlash'; d.textContent = 'Toque no assunto · arraste a alça do círculo para o alcance'; $('p-analogico').append(d); }
 // estilos de flash (como no Prequel): escolhas rápidas, cada uma muda a força no assunto, a queda do fundo e a cor
 const FLASHES_UI = [
   { id: 'anos90', n: 'Anos 90', nota: 'Compacta de filme: fundo bem escuro, ambiente quente' },
@@ -491,8 +497,9 @@ const FLASHES_UI = [
 ];
 escolha('flashEstilo', FLASHES_UI, $('p-analogico'));
 // céu: a queima com filtro duro a partir da linha do horizonte (o assunto e o entorno foram para o Seletivo, em Ajustes)
+controle('puxar', $('p-analogico')); controle('vencido', $('p-analogico'));
+dado('vencido', 'tonalidade de rolo vencido', () => { s.sorteVenc = novo(); if (!s.vencido) s.vencido = 0.5; });
 controle('amplCeu', $('p-analogico'));
-{ const d = document.createElement('small'); d.className = 'dica'; d.id = 'dicaCeu'; d.textContent = 'Arraste a linha do horizonte · o que não é céu fica protegido'; $('p-analogico').append(d); }
 
 // ------------------------------------------------------------ Seletivo (Ajustes): pontos com a máscara que abraça o assunto
 const PARAMS = [['luz', 'Luz', -1, 1], ['contraste', 'Contraste', -1, 1], ['sat', 'Saturação', -1, 1], ['calor', 'Calor', -1, 1], ['estrutura', 'Estrutura', -1, 1], ['entorno', 'Entorno', 0, 1]];
@@ -763,30 +770,26 @@ function montaEnqMarcas() {   // só os pontinhos e o Restaurar (sem refazer a r
 const GRUPOS = {
   'p-ajustes': [   // seis ferramentas (23/11/2026); Luz, Cor e Detalhe têm uma segunda linha com os controles de cada uma
     { id: 'luz', n: 'Luz', el: ['exposicao', 'brilho', 'contraste', 'realces', 'sombras', 'brancos', 'pretos'], sub: true, sec: 'Luz' },
-    { id: 'cor', n: 'Cor', el: ['cenaTemp', 'cenaMatiz', 'saturacao', 'vibracao', 'pele'], sub: true, sec: 'Cor' },
-    { id: 'tons', n: 'Tons', el: ['tonsSomS', 'tonsSomH', 'tonsRealS', 'tonsRealH', 'tonsEquil'], sub: true, sec: 'Divisão de tons', muda: () => s.tonsSomS > 0 || s.tonsRealS > 0 },
+    { id: 'cor', n: 'Cor', el: ['cenaTemp', 'cenaMatiz', 'saturacao', 'vibracao'], sub: true, sec: 'Cor' },
+    { id: 'tons', n: 'Tons', el: ['#g_tons'], sec: 'Divisão de tons', muda: () => s.tonsSomS > 0 || s.tonsRealS > 0 },
     { id: 'detalhe', n: 'Detalhe', el: ['clareza', 'nitidez'], sub: true, sec: 'Detalhe' },
     { id: 'curvas', n: 'Curvas', el: ['#g_curvas'], sec: 'Curvas', muda: () => curvaMexida(s.curvas) },
     { id: 'hsl', n: 'Cores', el: ['#g_hsl'], sec: 'Cor por cor', muda: () => s.hsl.some((c) => c.some((x) => x)) },
     { id: 'seletivo', n: 'Seletivo', el: ['#g_sel'], sec: 'Seletivo', muda: () => (s.pontos || []).length > 0 },
-    ...(RETRATO ? [{ id: 'retrato', n: 'Retrato', el: ['#g_retrato'], muda: () => !!s.rosto }] : []),
   ],
-  'p-analogico': [   // reorganizado em 07/12/2026 (estudo do RNI): textura, luz, lente e laboratório
-    { id: 'grao', n: 'Grão', el: ['grao', 'graoTamanho', '#e_graoTipo'], sec: 'Textura', muda: () => Math.abs(s.grao - padraoDe('grao')) > 1e-6 || Math.abs(s.graoTamanho - padraoDe('graoTamanho')) > 1e-6 || s.graoTipo !== 'classico' },
-    { id: 'poeira', n: 'Poeira', el: ['poeira'] },
-    { id: 'analogico', n: 'Atmosfera', el: ['analogico', 'difusao', 'esmaecer'], sub: true, sec: 'Luz' },
-    { id: 'halacao', n: 'Halação', el: ['halacao'] },
-    { id: 'luzvazada', n: 'Luz vazada', el: ['luzVazada', '#e_luzTipo'] },
-    { id: 'flash', n: 'Flash', el: ['#e_flashEstilo', 'flash', 'flashAlcance', '#dicaFlash'], muda: () => s.flash > 0 },
-    { id: 'vinheta', n: 'Vinheta', el: ['vinheta'], sec: 'Lente' },
-    { id: 'lenteantiga', n: 'Lente antiga', el: ['lenteAntiga'] },
-    { id: 'ceu', n: 'Céu', el: ['amplCeu', '#dicaCeu'], sec: 'Laboratório', muda: () => s.amplCeu > 0 },
+  'p-analogico': [   // 08/12/2026: seis ferramentas (simplificação pedida pelo usuário)
+    { id: 'textura', n: 'Textura', el: ['grao', 'graoTamanho', 'poeira', '#e_graoTipo'], sub: true, sec: 'Textura', muda: () => Math.abs(s.grao - padraoDe('grao')) > 1e-6 || Math.abs(s.graoTamanho - padraoDe('graoTamanho')) > 1e-6 || s.graoTipo !== 'classico' || !!s.poeira },
+    { id: 'analogico', n: 'Atmosfera', el: ['analogico', 'difusao', 'esmaecer', 'halacao'], sub: true, sec: 'Luz' },
+    { id: 'luzvazada', n: 'Luz vazada', el: ['luzVazada', '#e_luzAcoes'] },
+    { id: 'flash', n: 'Flash', el: ['flash', 'flashAlcance', '#e_flashEstilo'], sub: true, muda: () => s.flash > 0 },
+    { id: 'lente', n: 'Lente', el: ['vinheta', 'lenteAntiga'], sub: true, sec: 'Lente' },
+    { id: 'revelacao', n: 'Revelação', el: ['puxar', 'vencido', 'amplCeu'], sub: true, sec: 'Laboratório' },
   ],
   cIntensidade: [   // aba Filmes: as variações (botões) e a intensidade do filme
     { id: 'intensidade', n: 'Intensidade', el: ['intensidade'] },
   ],
 };
-const grupoAtivo = {};
+const grupoAtivo = {}, subAtivo = {};
 function padraoDe(k) {
   const a = filmeAtual()?.meta.analogico || {};
   if (k === 'grao') return a.grao ?? 0; if (k === 'halacao') return a.halacao ?? 0; if (k === 'graoTamanho') return a.grao_tamanho ?? 1;
@@ -794,7 +797,7 @@ function padraoDe(k) {
 }
 function mudou(g) { return g.muda ? g.muda() : g.el.some((k) => k[0] !== '#' && Math.abs((s[k] ?? 0) - padraoDe(k)) > 1e-6); }
 function mostraGrupo(pag, id) {
-  if (pronto && foto && ['seletivo', 'flash', 'ceu', 'curvas'].includes(id) && !pc.matches) setTimeout(() => dica(id), 400);
+  if (pronto && foto && ['seletivo', 'flash', 'curvas'].includes(id) && !pc.matches) setTimeout(() => dica(id), 400);
   grupoAtivo[pag] = id;
   const p = $(pag);
   p.querySelectorAll('.grupo').forEach((g) => g.classList.toggle('on', g.dataset.g === id));
@@ -812,9 +815,10 @@ for (const [pag, grupos] of Object.entries(GRUPOS)) {
     if (g.sub) {   // segunda linha: um nome por controle; no celular só o escolhido aparece
       const linha = document.createElement('div'); linha.className = 'subs'; w.append(linha); w.classList.add('com-sub');
       for (const k of g.el) {
+        if (k[0] === '#') continue;
         const c = $('r_' + k).parentElement, sb = document.createElement('button');
         sb.dataset.k = k; sb.textContent = c.querySelector('label').textContent;
-        sb.onclick = () => { w.querySelectorAll('.subs button').forEach((x) => x.classList.toggle('on', x === sb)); w.querySelectorAll(':scope > .ctl').forEach((x) => x.classList.toggle('on', x === c)); };
+        sb.onclick = () => { subAtivo[g.id] = k; w.querySelectorAll('.subs button').forEach((x) => x.classList.toggle('on', x === sb)); w.querySelectorAll(':scope > .ctl').forEach((x) => x.classList.toggle('on', x === c)); if (k === 'amplCeu' && pronto && foto && !pc.matches) setTimeout(() => dica('ceu'), 400); if (typeof atualizaModos === 'function') atualizaModos(); if (typeof posicionaMira === 'function' && pronto) posicionaMira(); };
         linha.append(sb);
       }
     }
@@ -829,16 +833,13 @@ for (const [pag, grupos] of Object.entries(GRUPOS)) {
   p.prepend(bar); mostraGrupo(pag, grupos[0].id);
 }
 function sincronizaFerramentas() {
-  const temRetrato = RETRATO && !!filmeAtual()?.meta.retrato;
   $('bEnquadrar').classList.toggle('mudou', !!(s.giro || s.espelho || s.endireitar || s.corte || s.perspV || s.perspH || s.lente));
   for (const [pag, grupos] of Object.entries(GRUPOS)) {
     for (const g of grupos) {
       const b = $(pag).querySelector(`.ferramentas button[data-g="${g.id}"]`);
       b.classList.toggle('mudou', mudou(g));
       if (g.sub) for (const sb of $(pag).querySelectorAll(`.grupo[data-g="${g.id}"] .subs button`)) sb.classList.toggle('mudou', Math.abs((s[sb.dataset.k] ?? 0) - padraoDe(sb.dataset.k)) > 1e-6);
-      if (g.id === 'retrato' && b) b.hidden = !temRetrato;
     }
-    if (grupoAtivo[pag] === 'retrato' && !temRetrato) mostraGrupo(pag, grupos[0].id);
     if (pag === 'cIntensidade') {   // sem filme não há intensidade: ficam só as variações
       const temFilme = !!filmeAtual();
       $(pag).querySelector('.ferramentas button[data-g="intensidade"]').hidden = !temFilme;
@@ -853,17 +854,14 @@ function sincronizaFerramentas() {
 function sincroniza() {
   for (const k of Object.keys(CTL)) { const r = $('r_' + k); if (r) { r.value = s[k]; $('o_' + k).textContent = CTL[k].fmt(s[k]); } }
   document.querySelectorAll('input[type=range]').forEach(pintaBarra);
-  document.querySelectorAll('#variacoes button').forEach((b) => b.classList.toggle('on', b.dataset.v === (s.variacao || 'padrao')));
-  for (const [k, ops] of [['luzTipo', LUZES], ['graoTipo', GRAOS], ['flashEstilo', FLASHES_UI]]) {
+  for (const [k, ops] of [['graoTipo', GRAOS], ['flashEstilo', FLASHES_UI]]) {
     const e = $('e_' + k); if (!e) continue;
     e.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === s[k]));
     e.querySelector('small').textContent = ops.find((l) => l.id === s[k])?.nota || '';
   }
+  sincronizaTons();
+  $('bLuzLado').textContent = 'Direção: ' + ['automática', 'esquerda', 'direita', 'cima', 'baixo'][(s.luzLado ?? -1) + 1];
   const f = filmeAtual();
-  $('g_retrato').style.display = RETRATO && f?.meta.retrato ? '' : 'none';
-  $('nRosto').textContent = marcando ? 'Desenhe em volta do rosto' : s.rosto ? 'Rosto marcado' : 'Realça o rosto';
-  $('bRosto').classList.toggle('on', marcando);
-  $('bRosto').textContent = s.rosto && !marcando ? 'Marcar de novo' : 'Marcar o rosto';
   anel();
   if (typeof sincronizaFerramentas === 'function') sincronizaFerramentas();
   desenhaCurva();
@@ -904,8 +902,13 @@ function volta(n) {
   if (s.filme !== ant || s.lab !== antLab || s.filtro !== antF) { R.setFilm(filmeAtual()); montaFaixa(); }
   sincroniza(); atualizaNota(); desenha(); botoes();
 }
-function botoes() { guardaEstado(); $('bDesfazer').disabled = hi <= 0; $('bRefazer').disabled = hi >= hist.length - 1; }
-$('bDesfazer').onclick = () => volta(-1); $('bRefazer').onclick = () => volta(1);
+function botoes() { guardaEstado(); $('bDesfazer').disabled = hi <= 0 && hi >= hist.length - 1; $('bDesfazer').classList.toggle('apagado', hi <= 0); }
+// desfazer: um toque volta; tocar e segurar refaz (o botão de refazer saiu da barra, 08/12/2026)
+{ const b = $('bDesfazer'); let tm = 0, longo = false;
+  b.addEventListener('pointerdown', () => { longo = false; tm = setTimeout(() => { longo = true; if (hi < hist.length - 1) { volta(1); aviso('Refeito'); navigator.vibrate?.(10); } }, 450); });
+  for (const e of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(e, () => clearTimeout(tm));
+  b.onclick = () => { if (!longo && hi > 0) volta(-1); };
+  b.title = 'Desfazer · segure para refazer'; }
 
 // ------------------------------------------------------------ desenho na tela
 let pedido = 0, original = false;
@@ -926,10 +929,8 @@ function desenha() {
 }
 new ResizeObserver(desenha).observe($('palco'));
 
-// marcar o rosto: o próximo toque na foto define o centro do rosto (até a detecção automática chegar)
-$('bRosto').onclick = () => { marcando = !marcando; sincroniza(); };
-// marcar o rosto: arrastar o dedo em volta do rosto desenha a área (oval); um toque só marca o centro com o tamanho padrão
-let risco = null;   // {x0, y0, x1, y1} em fração da foto, enquanto desenha
+// (08/12/2026) a marcação manual do rosto (Retrato) saiu do app; o filme Silver Portrait continua
+let risco = null;
 const fr = (e) => { const r = fotoRect(); return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]; };
 // saída (fração da foto na tela) <-> foto original (fração), pela geometria do último desenho
 const paraFoto = (x, y) => { const a = R.geo?.a || [1, 0, 0, 0, 1, 0]; return [a[0] * x + a[1] * y + a[2], a[3] * x + a[4] * y + a[5]]; };
@@ -942,30 +943,6 @@ function escalaOval(a, b, ida) {   // meio-eixos do oval: da tela para a foto (i
   const M = ida ? [m[0], m[1], m[3], m[4]] : [m[4] / d, -m[1] / d, -m[3] / d, m[0] / d];
   return [Math.hypot(M[0] * a, M[1] * b), Math.hypot(M[2] * a, M[3] * b)];
 }
-tela.addEventListener('pointerdown', (e) => {
-  if (!marcando) return;
-  e.preventDefault(); tela.setPointerCapture?.(e.pointerId);
-  const [x, y] = fr(e); risco = { x0: x, y0: y, x1: x, y1: y }; anel();
-});
-tela.addEventListener('pointermove', (e) => { if (!risco) return; [risco.x1, risco.y1] = fr(e); anel(); });
-const fimRisco = () => {
-  if (!risco) return;
-  const r = fotoRect(), w = Math.abs(risco.x1 - risco.x0) * r.width, h = Math.abs(risco.y1 - risco.y0) * r.height;
-  if (Math.max(w, h) < 14) {   // toque: centro no ponto, tamanho padrão
-    const [x, y] = paraFoto(risco.x0, risco.y0); s.rosto = { x, y };
-  } else {                     // desenho: oval que cabe no retângulo arrastado (guardado em fração da foto original)
-    const [x, y] = paraFoto((risco.x0 + risco.x1) / 2, (risco.y0 + risco.y1) / 2);
-    const [a, b] = escalaOval(Math.abs(risco.x1 - risco.x0) / 2, Math.abs(risco.y1 - risco.y0) / 2, true);
-    s.rosto = { x, y, a, b };
-  }
-  s.rostoTam = 1; risco = null; marcando = false; sincroniza(); desenha(); memoriza();
-};
-tela.addEventListener('pointerup', fimRisco); tela.addEventListener('pointercancel', fimRisco);
-// tamanho do oval do rosto (em fração da foto): o desenhado, ou o padrão de um toque; × o controle "Tamanho do rosto"
-function ovalRosto(ro, w, h, k = 1) {
-  const m = Math.min(w, h);
-  return { a: (ro.a ?? 0.16 * m / w) * k, b: (ro.b ?? 0.2 * m / h) * k };
-}
 // retângulo da FOTO na tela (sem a moldura do filme)
 function fotoRect() {
   const t = tela.getBoundingClientRect(), j = R.janela || [0, 0, 1, 1];
@@ -977,11 +954,6 @@ function anel() {
   const f = filmeAtual();
   const r = fotoRect(), p = $('palco').getBoundingClientRect();
   let o = null;
-  if (risco) o = { x: (risco.x0 + risco.x1) / 2, y: (risco.y0 + risco.y1) / 2, a: Math.abs(risco.x1 - risco.x0) / 2, b: Math.abs(risco.y1 - risco.y0) / 2 };
-  else if (RETRATO && foto && f?.meta.retrato && s.rosto && !original && !modoCorte) {
-    const ov = ovalRosto(s.rosto, R.w, R.h, s.rostoTam), [x, y] = daFoto(s.rosto.x, s.rosto.y), [a, b] = escalaOval(ov.a, ov.b, false);
-    o = { x, y, a, b };
-  }
   if (!o) { a.style.display = 'none'; return; }
   Object.assign(a.style, { display: 'block', left: (r.left - p.left + (o.x - o.a) * r.width) + 'px', top: (r.top - p.top + (o.y - o.b) * r.height) + 'px',
     width: 2 * o.a * r.width + 'px', height: 2 * o.b * r.height + 'px' });
@@ -994,7 +966,7 @@ $('palco').append(mira);
 let miraAtiva = false, horAtivo = false, alvoAtivo = false;
 function atualizaMira() {
   const ga = grupoAtivo['p-analogico'], noAnalog = aba === 'analogico' && !!foto && !modoCorte && !enquadrando;
-  const usaFlash = pc.matches ? s.flash > 0 : ga === 'flash', usaCeu = pc.matches ? s.amplCeu > 0 : ga === 'ceu';
+  const usaFlash = pc.matches ? s.flash > 0 : ga === 'flash', usaCeu = pc.matches ? s.amplCeu > 0 : ga === 'revelacao' && (subAtivo.revelacao === 'amplCeu' || s.amplCeu > 0);
   miraAtiva = noAnalog && (usaFlash || usaCeu) && !(cortina >= 0);
   horAtivo = miraAtiva && usaCeu; alvoAtivo = miraAtiva && usaFlash;
 }
@@ -1308,7 +1280,7 @@ async function abre(file, recupera = null) {
     s = { ...PADRAO, semente: Math.random() }; ptSel = -1; novoPonto = false; marcando = false; if (enquadrando) { enquadrando = false; document.body.classList.remove('enquadrando'); } R.setFilm(null); zoom.z = 1; zoom.tx = zoom.ty = 0; aplicaZoom();
     perguntaRepetir(anterior);
     tela.style.display = 'block'; $('vazio').style.display = 'none'; document.body.classList.add('com-foto');
-    for (const id of ['bComparar', 'bExportar', 'bLote', 'bEnquadrar']) $(id).disabled = false;
+    for (const id of ['bComparar', 'bExportar', 'bEnquadrar']) $(id).disabled = false;
     if (recupera) {   // o Android fechou o app em segundo plano: volta a foto, a edição e o histórico de desfazer
       s = { ...PADRAO, ...recupera.s }; hist = recupera.hist || []; hi = Math.min(recupera.hi ?? hist.length - 1, hist.length - 1);
       R.setFilm(filmeAtual()); montaFaixa(); sincroniza(); atualizaNota(); atualizaModos(); desenha(); botoes(); memoriza();
@@ -1423,12 +1395,13 @@ $('bExportar').onclick = () => {
       <button role="radio" data-f="jpeg"><b>JPEG</b><small>leve, para postar e mandar</small></button>
       <button role="radio" data-f="png"><b>PNG</b><small>sem perda, para guardar e imprimir</small></button>
     </div>
-    <div class="botoes">${podeCompartilhar() ? '<button class="comp">Compartilhar…</button>' : ''}<button class="pri salva">Salvar</button></div></div>`);
+    <div class="botoes"><button class="lote">Aplicar em outras fotos…</button>${podeCompartilhar() ? '<button class="comp">Compartilhar…</button>' : ''}<button class="pri salva">Salvar</button></div></div>`);
   const marca = () => folhaEl.querySelectorAll('.formatos button').forEach((b) => { b.classList.toggle('on', b.dataset.f === formato); b.setAttribute('aria-checked', b.dataset.f === formato); });
   folhaEl.querySelectorAll('.formatos button').forEach((b) => b.onclick = () => { formato = b.dataset.f; try { localStorage.setItem('revela.formato', formato); } catch { /* ok */ } marca(); });
   marca();
   folhaEl.querySelector('.salva').onclick = () => { fechaFolha(); exporta('salvar'); };
   const c = folhaEl.querySelector('.comp'); if (c) c.onclick = () => { fechaFolha(); exporta('compartilhar'); };
+  folhaEl.querySelector('.lote').onclick = () => { fechaFolha(); $('lote').click(); };   // o lote mora aqui (08/12/2026), não na barra de cima
 };
 async function exporta(destino) {
   aviso('Revelando em tamanho real…');
@@ -1469,7 +1442,6 @@ async function compartilha(arqs) {
 }
 
 // ------------------------------------------------------------ várias fotos (como no Lightroom: a mesma edição numa série)
-$('bLote').onclick = () => $('lote').click();
 $('lote').addEventListener('change', async (e) => {
   const fs = [...e.target.files].filter(isImageFile); e.target.value = '';
   if (!fs.length) return;

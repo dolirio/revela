@@ -21,7 +21,7 @@ uniform float uDust, uLeak, uDustSeed, uLeakSeed, uLeakType;
 uniform vec4 uLeakP;
 uniform float uPush, uVenc, uGrainMul; uniform vec3 uVencCor;
 // ajustes finos (18/11/2026): agem DEPOIS do filme, na foto como você a vê (como ajustar o scan no laboratório)
-uniform float uLenteA; uniform vec3 uTonsS, uTonsR; uniform float uTonsEq;
+uniform float uLenteA, uLeakLado; uniform vec3 uTonsS, uTonsR; uniform float uTonsEq;
 uniform float uBri, uCon, uRea, uSom, uBra, uPre2, uSat, uVib, uPele, uFade, uVig, uNit, uClar, uDif, uTemCurva, uTemHsl;
 uniform float uHslH[8]; uniform float uHslS[8]; uniform float uHslL[8];
 uniform sampler2D uCurva; uniform mat3 uGeo; uniform vec2 uTexel;
@@ -176,6 +176,7 @@ float leakField(vec2 iu, out float cool){
   int t = int(uLeakType + 0.5); float sd = uLeakSeed, bit = uLeakP.x; bool land = uRes.x >= uRes.y;
   bool longEdge = t == 0 || t == 7 || (t == 4 && hash(vec2(sd, 4.0)) > 0.5);
   int side = longEdge ? (land ? (bit > 0.5 ? 2 : 3) : (bit > 0.5 ? 0 : 1)) : (land ? (bit > 0.5 ? 0 : 1) : (bit > 0.5 ? 2 : 3));
+  if (uLeakLado >= 0.0) side = int(uLeakLado + 0.5);   // direção escolhida (esquerda, direita, cima, baixo)
   float d, s;
   if (side == 0) { d = iu.x; s = iu.y; } else if (side == 1) { d = 1.0 - iu.x; s = iu.y; } else if (side == 2) { d = iu.y; s = iu.x; } else { d = 1.0 - iu.y; s = iu.x; }
   float sh = min(uRes.x, uRes.y), lenD = side < 2 ? uRes.x : uRes.y, lenS = side < 2 ? uRes.y : uRes.x;
@@ -539,7 +540,7 @@ export class Render {
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(p, 'aPos'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     this.u = {};
-    for (const n of ['uImg', 'uLut', 'uLutN', 'uLutMin', 'uLutMax', 'uMix', 'uExp', 'uHalo', 'uGrain', 'uGrainSize', 'uSoft', 'uSeed', 'uTex', 'uOut', 'uHasFilm', 'uBypass', 'uAuto', 'uPre', 'uPost', 'uSoftCh', 'uRes', 'uRet', 'uSep', 'uPele6', 'uPele5', 'uFaceLod', 'uFace', 'uG0', 'uDust', 'uLeak', 'uDustSeed', 'uLeakSeed', 'uLeakType', 'uLeakP', 'uPush', 'uVenc', 'uGrainMul', 'uVencCor', 'uBri', 'uCon', 'uRea', 'uSom', 'uBra', 'uPre2', 'uSat', 'uVib', 'uPele', 'uFade', 'uVig', 'uNit', 'uClar', 'uDif', 'uTemCurva', 'uTemHsl', 'uHslH', 'uHslS', 'uHslL', 'uCurva', 'uGeo', 'uTexel', 'uCorte', 'uQ', 'uRotCS', 'uPer', 'uLen', 'uEsp', 'uGrainT', 'uGrainCor', 'uGrainCrom', 'uAlvo', 'uFlash', 'uAmpl', 'uHor', 'uCort', 'uFlashP', 'uFlashCor', 'uFlashAmb', 'uFlashR', 'uPtA', 'uPtB', 'uPtC', 'uNPt', 'uVerMasc', 'uLenteA', 'uTonsS', 'uTonsR', 'uTonsEq'])
+    for (const n of ['uImg', 'uLut', 'uLutN', 'uLutMin', 'uLutMax', 'uMix', 'uExp', 'uHalo', 'uGrain', 'uGrainSize', 'uSoft', 'uSeed', 'uTex', 'uOut', 'uHasFilm', 'uBypass', 'uAuto', 'uPre', 'uPost', 'uSoftCh', 'uRes', 'uRet', 'uSep', 'uPele6', 'uPele5', 'uFaceLod', 'uFace', 'uG0', 'uDust', 'uLeak', 'uDustSeed', 'uLeakSeed', 'uLeakType', 'uLeakP', 'uPush', 'uVenc', 'uGrainMul', 'uVencCor', 'uBri', 'uCon', 'uRea', 'uSom', 'uBra', 'uPre2', 'uSat', 'uVib', 'uPele', 'uFade', 'uVig', 'uNit', 'uClar', 'uDif', 'uTemCurva', 'uTemHsl', 'uHslH', 'uHslS', 'uHslL', 'uCurva', 'uGeo', 'uTexel', 'uCorte', 'uQ', 'uRotCS', 'uPer', 'uLen', 'uEsp', 'uGrainT', 'uGrainCor', 'uGrainCrom', 'uAlvo', 'uFlash', 'uAmpl', 'uHor', 'uCort', 'uFlashP', 'uFlashCor', 'uFlashAmb', 'uFlashR', 'uPtA', 'uPtB', 'uPtC', 'uNPt', 'uVerMasc', 'uLenteA', 'uLeakLado', 'uTonsS', 'uTonsR', 'uTonsEq'])
       this.u[n] = gl.getUniformLocation(p, n);
     gl.uniform1i(this.u.uImg, 0); gl.uniform1i(this.u.uLut, 1); gl.uniform1i(this.u.uCurva, 2);
     this.img = gl.createTexture(); this.lut = gl.createTexture(); this.curva = gl.createTexture(); this.curvaChave = '';
@@ -581,7 +582,7 @@ export class Render {
     const sorte = s.sorte ?? 7, sl = s.sorteLuz ?? 3, lp = leakParams(sl);
     gl.uniform1f(u.uDust, bypass ? 0 : s.poeira || 0); gl.uniform1f(u.uLeak, bypass ? 0 : s.luzVazada || 0);
     gl.uniform1f(u.uDustSeed, sorte % 97); gl.uniform1f(u.uLeakSeed, (sl * 2.3) % 83);
-    gl.uniform1f(u.uLeakType, +(s.luzTipo ?? 0));
+    gl.uniform1f(u.uLeakType, +(s.luzTipo ?? 0)); gl.uniform1f(u.uLeakLado, s.luzLado ?? -1);
     // revelação: puxar (−1 a +3 pontos) e vencido (0 a 1, tom do rolo sorteado)
     const pu = bypass ? 0 : s.puxar || 0, ve = bypass ? 0 : s.vencido || 0, rv = rnd((s.sorteVenc ?? 5) + 0.5);
     gl.uniform1f(u.uPush, pu); gl.uniform1f(u.uVenc, ve);
