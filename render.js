@@ -352,7 +352,12 @@ void main(){
     col = clamp(col + d * uClar * (uClar > 0.0 ? 0.85 : 1.0) * m, 0.0, 1.0);
   }
   // tom
-  if (uBri != 0.0) col = pow(col, vec3(exp2(-uBri * 0.8)));                    // brilho: só o meio-tom; preto e branco no lugar
+  if (uBri != 0.0) {   // brilho: só o meio-tom, preto e branco no lugar. Calibrado no RNI (07/12/2026): curva de potência de
+    // ~2,5 a 0,4; ao escurecer, as sombras profundas descem menos (o detalhe no escuro não some): delicado, não brusco
+    float G = exp(-uBri * 0.91);
+    vec3 g = G > 1.0 ? 1.0 + (G - 1.0) * min(vec3(1.0), pow(max(col, vec3(0.0)) / 0.455, vec3(0.8))) : vec3(G);
+    col = pow(max(col, vec3(0.0)), g);
+  }
   if (uBra != 0.0 || uPre2 != 0.0) col = clamp(col + uBra * 0.14 * smoothstep(0.4, 1.0, col) + uPre2 * 0.11 * (1.0 - smoothstep(0.0, 0.6, col)), 0.0, 1.0);
   if (uRea != 0.0 || uSom != 0.0) {
     // realces e sombras: a máscara olha a vizinhança (como Sombras/Realces do Photoshop): a área escura clareia
@@ -365,9 +370,9 @@ void main(){
     float nl = clamp(l + dh + ds, 0.0, 1.0);
     col = clamp(col * (nl / max(l, 1e-4)), 0.0, 1.0);
   }
-  if (uCon > 0.0) {   // contraste: curva em S com as pontas suaves (o cinza médio fica parado)
-    vec3 sc = col * col * (3.0 - 2.0 * col); col = mix(col, sc, uCon * 0.75);
-  } else if (uCon < 0.0) col = 0.5 + (col - 0.5) * (1.0 + uCon * 0.55);
+  // contraste delicado, como o do RNI (medido em 07/12/2026): reto em volta do cinza médio, no máximo 20 % a mais
+  // ou a menos; no negativo o preto vira cinza-escuro e o branco cinza-claro, sem curva brusca
+  if (uCon != 0.0) col = clamp(0.455 + (col - 0.455) * (1.0 + 0.2 * uCon), 0.0, 1.0);
   // cor
   if (uSat != 0.0 || uVib != 0.0) {
     float l = luma(col), sa = max(col.r, max(col.g, col.b)) - min(col.r, min(col.g, col.b));
