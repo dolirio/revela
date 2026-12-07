@@ -1,6 +1,7 @@
 // Revela novo: filmes com a física do filme. Interface enxuta: Filmes, Ajustes, Analógico.
 import { Render, TIPOS_GRAO, geometria, encaixa, dentro, quadroGirado, amostraCurva, curvaMexida, HSL0, CURVA0 } from './render.js';
 import { decodeFile, isImageFile } from './core.js';
+import { importar } from './importar.js';
 import { icon } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
@@ -73,7 +74,7 @@ const PADRAO = {
   // ajustes finos (depois do filme) e geometria
   brilho: 0, contraste: 0, realces: 0, sombras: 0, brancos: 0, pretos: 0, esmaecer: 0, saturacao: 0, vibracao: 0, pele: 0,
   clareza: 0, nitidez: 0, vinheta: 0, difusao: 0, hsl: HSL0, curvas: null,
-  analogico: 0, lenteAntiga: 0, variacao: 'padrao',   // estudo do RNI (07/12/2026): o "jeito de filme" numa barra, a lente antiga e as variações do filme
+  analogico: 0, lenteAntiga: 0, variacao: 'padrao', tonsSomH: 205, tonsSomS: 0, tonsRealH: 40, tonsRealS: 0, tonsEquil: 0,   // estudo do RNI (07/12/2026): o "jeito de filme" numa barra, a lente antiga e as variações do filme
   giro: 0, espelho: 0, endireitar: 0, corte: null, proporcao: 'livre', perspV: 0, perspH: 0, lente: 0,
   // ampliação (laboratório) e flash: o assunto marcado (fração do quadro) e o horizonte valem para os dois
   assunto: null, horizonte: 0.42, amplCeu: 0, flash: 0, flashAlcance: 0.5, flashEstilo: 'anos90',
@@ -177,7 +178,7 @@ function montaFaixa() {
       const n = document.createElement('span'); n.textContent = m.n; b.append(c, n);
       b.onclick = () => aplicaMinha(m); toqueLongo(b, () => fichaMinha(m)); fx.append(b);
     }
-    extra('⧉', 'Colar código', () => colarCodigo());
+    extra('⧉', 'Importar', () => colarCodigo());
   } else if (catAtual === 'receitas') {
     let g = null;
     for (const r of RECEITAS) {
@@ -280,7 +281,7 @@ function fichaMinha(m) {
   const cod = codigo(m);
   folha(`<div class="ficha"><h3>Minha receita</h3>
     <input class="campo" maxlength="32" value="${esc(m.n)}" aria-label="Nome da receita">
-    <p class="alma">Para passar adiante, copie o código e mande para quem quiser. No Revela da outra pessoa: Minhas › Colar código.</p>
+    <p class="alma">Para passar adiante, copie o código e mande para quem quiser. No Revela da outra pessoa: Minhas › Importar.</p>
     <textarea class="campo codigo" readonly rows="2" aria-label="Código da receita">${esc(cod)}</textarea>
     <div class="botoes"><button class="apaga">Apagar</button><button class="copia">Copiar código</button><button class="pri">Pronto</button></div></div>`);
   const inp = folhaEl.querySelector('input');
@@ -329,16 +330,31 @@ function valida(x) {   // nunca confia no que vem de fora: só chaves do padrão
   }
   return o;
 }
+// Importar (08/12/2026): o código de uma receita do Revela, um preset do Lightroom (.lrtemplate ou .xmp de ajustes) ou o
+// texto de uma receita de câmera da Fujifilm. O tipo é descoberto pelo conteúdo (importar.js).
 function colarCodigo() {
-  folha(`<div class="ficha"><h3>Colar código</h3><p class="alma">Cole o código de uma receita que alguém mandou para você.</p>
-    <textarea class="campo codigo" rows="3" placeholder="RV1.…" aria-label="Código da receita"></textarea>
-    <div class="botoes"><button class="fecha">Cancelar</button><button class="pri">Guardar receita</button></div></div>`);
-  const ta = folhaEl.querySelector('textarea'); setTimeout(() => ta.focus(), 50);
-  navigator.clipboard?.readText?.().then((x) => { if (/RV1\./.test(x) && !ta.value) ta.value = x.trim(); }).catch(() => {});
+  folha(`<div class="ficha"><h3>Importar receita</h3><p class="alma">Cole o código de uma receita do Revela ou o texto de uma receita da Fujifilm, ou escolha um preset do Lightroom (.xmp ou .lrtemplate).</p>
+    <textarea class="campo codigo" rows="4" placeholder="RV1.…  ou  Film Simulation: Classic Chrome…" aria-label="Código ou receita"></textarea>
+    <input class="campo" id="impNome" placeholder="Nome da receita" maxlength="32" aria-label="Nome da receita">
+    <input type="file" id="impArq" accept=".xmp,.lrtemplate,.txt" hidden>
+    <div class="botoes"><button class="sec" id="impEscolhe">Escolher arquivo</button><button class="fecha">Cancelar</button><button class="pri">Guardar receita</button></div></div>`);
+  const ta = folhaEl.querySelector('textarea'), nome = $('impNome'); let arqNome = '';
+  setTimeout(() => ta.focus(), 50);
+  navigator.clipboard?.readText?.().then((x) => { if (!ta.value && x && (/RV1\./.test(x) || importar(x))) { ta.value = x.trim(); ta.dispatchEvent(new Event('input')); } }).catch(() => {});
+  ta.addEventListener('input', () => { const r = importar(ta.value, arqNome); if (r?.nome && !nome.value) nome.value = r.nome.slice(0, 32); });
+  $('impEscolhe').onclick = () => $('impArq').click();
+  $('impArq').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; arqNome = f.name; ta.value = await f.text(); nome.value = ''; ta.dispatchEvent(new Event('input')); };
   folhaEl.querySelector('.fecha').onclick = fechaFolha;
   folhaEl.querySelector('.pri').onclick = () => {
-    const r = decodifica(ta.value); if (!r) { aviso('Esse código não é de uma receita do Revela'); return; }
-    const m = { id: Date.now().toString(36), n: r.n, s: r.s };
+    let m;
+    if (/RV1\./.test(ta.value)) { const r = decodifica(ta.value); if (!r) { aviso('Esse código não é de uma receita do Revela'); return; } m = { id: Date.now().toString(36), n: nome.value.trim() || r.n, s: r.s }; }
+    else {
+      const r = importar(ta.value, arqNome);
+      if (!r) { aviso('Não reconheci: cole um código do Revela, uma receita da Fuji ou escolha um preset do Lightroom'); return; }
+      if (r.erro) { aviso(r.erro); return; }
+      m = { id: Date.now().toString(36), n: (nome.value.trim() || r.nome || 'Receita importada').slice(0, 32), s: valida(r.s) };
+      if (r.avisos?.length) setTimeout(() => aviso('Importada (' + r.avisos.join('; ') + ')'), 2700);
+    }
     if (gravarMinhas([...lerMinhas(), m])) { fechaFolha(); catAtual = 'minhas'; montaCats(); if (foto) aplicaMinha(m); else montaFaixa(); aviso('Receita guardada: ' + m.n); }
   };
 }
@@ -395,6 +411,11 @@ const CTL = {
   vinheta: { n: 'Vinheta', min: -1, max: 1, passo: 0.01, fmt: (v) => (Math.abs(v) < 0.005 ? '0' : (v < 0 ? 'clara ' : 'escura ') + Math.round(Math.abs(v) * 100)) },
   difusao: { n: 'Difusão', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) },
   analogico: { n: 'Força', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) },   // maciez + brilho nas luzes + preto aberto
+  tonsSomH: { n: 'Cor das sombras', min: 0, max: 360, passo: 1, fmt: (v) => Math.round(v) + '°' },
+  tonsSomS: { n: 'Força nas sombras', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) },
+  tonsRealH: { n: 'Cor dos realces', min: 0, max: 360, passo: 1, fmt: (v) => Math.round(v) + '°' },
+  tonsRealS: { n: 'Força nos realces', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) },
+  tonsEquil: { n: 'Equilíbrio', min: -1, max: 1, passo: 0.01, fmt: sinal },
   lenteAntiga: { n: 'Lente antiga', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) },
   flash: { n: 'Força', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) },
   amplCeu: { n: 'Céu', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) },
@@ -513,7 +534,7 @@ dado('luzVazada', 'luz vazada', () => { s.sorteLuz = novo(); if (!s.luzVazada) s
 escolha('luzTipo', LUZES, $('p-analogico'));
 controle('poeira', $('p-analogico'));
 dado('poeira', 'poeira', () => { s.sorte = novo(); if (!s.poeira) s.poeira = 0.5; });
-for (const k of ['brilho', 'contraste', 'realces', 'sombras', 'brancos', 'pretos', 'esmaecer', 'saturacao', 'vibracao', 'pele', 'clareza', 'nitidez', 'vinheta']) controle(k, $('p-ajustes'));
+for (const k of ['brilho', 'contraste', 'realces', 'sombras', 'brancos', 'pretos', 'esmaecer', 'saturacao', 'vibracao', 'pele', 'clareza', 'nitidez', 'vinheta', 'tonsSomS', 'tonsSomH', 'tonsRealS', 'tonsRealH', 'tonsEquil']) controle(k, $('p-ajustes'));
 controle('difusao', $('p-analogico'));
 controle('analogico', $('p-analogico'));
 controle('lenteAntiga', $('p-analogico'));
@@ -800,6 +821,7 @@ const GRUPOS = {
   'p-ajustes': [   // seis ferramentas (23/11/2026); Luz, Cor e Detalhe têm uma segunda linha com os controles de cada uma
     { id: 'luz', n: 'Luz', el: ['exposicao', 'brilho', 'contraste', 'realces', 'sombras', 'brancos', 'pretos'], sub: true, sec: 'Luz' },
     { id: 'cor', n: 'Cor', el: ['cenaTemp', 'cenaMatiz', 'saturacao', 'vibracao', 'pele'], sub: true, sec: 'Cor' },
+    { id: 'tons', n: 'Tons', el: ['tonsSomS', 'tonsSomH', 'tonsRealS', 'tonsRealH', 'tonsEquil'], sub: true, sec: 'Divisão de tons', muda: () => s.tonsSomS > 0 || s.tonsRealS > 0 },
     { id: 'detalhe', n: 'Detalhe', el: ['clareza', 'nitidez'], sub: true, sec: 'Detalhe' },
     { id: 'curvas', n: 'Curvas', el: ['#g_curvas'], sec: 'Curvas', muda: () => curvaMexida(s.curvas) },
     { id: 'hsl', n: 'Cores', el: ['#g_hsl'], sec: 'Cor por cor', muda: () => s.hsl.some((c) => c.some((x) => x)) },
@@ -1333,9 +1355,9 @@ function perguntaRepetir(anterior) {
 async function abre(file, recupera = null) {
   aviso(recupera ? 'Recuperando a edição…' : 'Abrindo…');
   try {
-    const { bitmap, note } = await decodeFile(file);
+    const { bitmap, note, cheio } = await decodeFile(file);
     const tinhaFoto = !!foto;   // na primeira foto não há edição anterior para repetir
-    foto = { bitmap, nome: file.name.replace(/\.[^.]+$/, '') };
+    foto = { bitmap, cheio, nome: file.name.replace(/\.[^.]+$/, '') };   // cheio: RAW em tamanho real, revelado só ao exportar
     R.setImage(reduz(bitmap, Math.min(R.maxTex, 2400)));
     miniFonte = reduz(bitmap, 300); Rmini.setImage(miniFonte);
     // a foto nova começa limpa; se a anterior foi editada, pergunta se quer repetir (nunca aplica sozinho)
@@ -1469,7 +1491,7 @@ async function exporta(destino) {
   aviso('Revelando em tamanho real…');
   try {
     const c = document.createElement('canvas'), E = new Render(c, { preserve: true });
-    const arq = await revela(E, foto.bitmap, s, foto.nome, formato);
+    const arq = await revela(E, foto.cheio ? await foto.cheio() : foto.bitmap, s, foto.nome, formato);
     const W = c.width, H = c.height;
     E.gl.getExtension('WEBGL_lose_context')?.loseContext();
     if (destino === 'compartilhar') await compartilha([arq]); else { await salva([arq]); }
@@ -1513,7 +1535,7 @@ $('lote').addEventListener('change', async (e) => {
   try {
     for (let i = 0; i < fs.length; i++) {
       aviso(`Revelando ${i + 1} de ${fs.length}…`);
-      const { bitmap } = await decodeFile(fs[i]);
+      const d = await decodeFile(fs[i]), bitmap = d.cheio ? await d.cheio() : d.bitmap;   // RAW: em tamanho real
       arqs.push(await revela(E, bitmap, { ...st, semente: Math.random() }, fs[i].name.replace(/\.[^.]+$/, '')));   // grão próprio em cada foto
       bitmap.close?.();
     }

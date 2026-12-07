@@ -28,14 +28,14 @@ const { chromium, devices } = require('playwright');
   await p.locator('.film', { hasText: 'Casa à tarde' }).first().tap(); await p.waitForTimeout(500);
   r.vinhetaAplicada = await p.$eval('#r_vinheta', (el) => el.value); r.filmeAplicado = await p.evaluate(() => document.querySelector('.abas') && 1);
   // colar código: um válido (vira 2ª receita) e um inválido
-  await p.locator('.film.acao', { hasText: 'Colar código' }).tap(); await p.waitForTimeout(300);
+  await p.locator('.film.acao', { hasText: 'Importar' }).tap(); await p.waitForTimeout(300);
   await p.locator('#folha textarea').fill('RV1.lixo!!'); await p.locator('#folha .pri').tap(); await p.waitForTimeout(300);
   r.invalidoFicaAberto = await p.evaluate(() => document.body.classList.contains('com-folha'));
   await p.locator('#folha textarea').fill(cod); await p.locator('#folha .pri').tap(); await p.waitForTimeout(500);
   r.total = await p.evaluate(() => JSON.parse(localStorage.getItem('revela.minhasReceitas')).length);
   // código malicioso: chaves estranhas e valores fora do limite são ignorados
   const mal = 'RV1.' + Buffer.from(JSON.stringify({ n: '<img src=x onerror=alert(1)>', s: { vinheta: 99, xss: 1, filme: 'nao_existe', curvas: { l: [[0, 0], [2, -5]] } } })).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  await p.locator('.film.acao', { hasText: 'Colar código' }).tap(); await p.waitForTimeout(300);
+  await p.locator('.film.acao', { hasText: 'Importar' }).tap(); await p.waitForTimeout(300);
   await p.locator('#folha textarea').fill(mal); await p.locator('#folha .pri').tap(); await p.waitForTimeout(500);
   r.malicioso = await p.evaluate(() => JSON.parse(localStorage.getItem('revela.minhasReceitas')).slice(-1)[0]);
   r.imgInjetada = await p.locator('.faixa img').count();

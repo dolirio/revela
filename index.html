@@ -433,6 +433,9 @@
   .enq-props button, .enq-ferr button, .ficha dt, .ficha .botoes button, .ficha .formatos button, #numero small, .selAcoes button { font-weight: 600; }
   .ctl label, .escolha label { font-size: 14px; } .ctl output, .ctl.linha output { font-size: 15px; } .escolha button { font-size: 14.5px; }
   .conteudo { min-height: 235px; } @media (max-width: 899px) { .faixa { min-height: 128px; } }   /* mesma altura em tudo com a letra nova */
+  /* divisão de tons: as barras de cor mostram o arco-íris */
+  #r_tonsSomH::-webkit-slider-runnable-track, #r_tonsRealH::-webkit-slider-runnable-track { background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00) !important; height: 6px; border-radius: 3px; }
+  #r_tonsSomH::-moz-range-track, #r_tonsRealH::-moz-range-track { background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00) !important; height: 6px; border-radius: 3px; }
 </style>
 </head>
 <body>
@@ -459,7 +462,7 @@
     <h1>Revela</h1>
     <p>Sua foto digital, revelada em filme.</p>
     <button id="bAbrir2">Abrir uma foto</button>
-    <small class="versao">versão 52.4 · 07/12/2026</small>
+    <small class="versao">versão 53 · 08/12/2026</small>
   </div>
   <div id="selo">ORIGINAL</div>
   <div id="aviso"></div>
@@ -484,8 +487,8 @@
   </div>
 </section>
 
-<input type="file" id="arquivo" accept="image/*,.heic,.heif,.dng,.raf,.cr2,.cr3,.nef,.arw,.orf,.rw2" hidden>
-<input type="file" id="lote" accept="image/*,.heic,.heif,.dng,.raf,.cr2,.cr3,.nef,.arw,.orf,.rw2" multiple hidden>
+<input type="file" id="arquivo" accept="image/*,.heic,.heif,.dng,.raf,.cr2,.cr3,.crw,.nef,.nrw,.arw,.srf,.sr2,.orf,.rw2,.pef,.srw,.x3f,.3fr,.iiq,.rwl,.erf" hidden>
+<input type="file" id="lote" accept="image/*,.heic,.heif,.dng,.raf,.cr2,.cr3,.crw,.nef,.nrw,.arw,.srf,.sr2,.orf,.rw2,.pef,.srw,.x3f,.3fr,.iiq,.rwl,.erf" multiple hidden>
 <script type="module" src="app.js"></script>
 </body>
 </html>

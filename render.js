@@ -21,7 +21,7 @@ uniform float uDust, uLeak, uDustSeed, uLeakSeed, uLeakType;
 uniform vec4 uLeakP;
 uniform float uPush, uVenc, uGrainMul; uniform vec3 uVencCor;
 // ajustes finos (18/11/2026): agem DEPOIS do filme, na foto como você a vê (como ajustar o scan no laboratório)
-uniform float uLenteA;
+uniform float uLenteA; uniform vec3 uTonsS, uTonsR; uniform float uTonsEq;
 uniform float uBri, uCon, uRea, uSom, uBra, uPre2, uSat, uVib, uPele, uFade, uVig, uNit, uClar, uDif, uTemCurva, uTemHsl;
 uniform float uHslH[8]; uniform float uHslS[8]; uniform float uHslL[8];
 uniform sampler2D uCurva; uniform mat3 uGeo; uniform vec2 uTexel;
@@ -390,6 +390,12 @@ void main(){
     float vb = uVib * (1.0 - sa) * (uVib > 0.0 ? 0.7 : 0.6);                   // vibração: mais nas cores apagadas (contida)
     col = clamp(mix(vec3(l), col, 1.0 + (uSat > 0.0 ? 0.5 * uSat : uSat) + vb), 0.0, 1.0);   // saturação: até 1,5× (como no RNI) ou até o P&B
   }
+  if (uTonsS != vec3(0.0) || uTonsR != vec3(0.0)) {   // divisão de tons: uma cor nas sombras e outra nos realces (o brilho fica)
+    float l = luma(col), b = uTonsEq * 0.25;
+    float ws = 1.0 - smoothstep(0.08, 0.62 + b, l), wr = smoothstep(0.38 + b, 0.95, l);
+    vec3 c = col + (uTonsS - vec3(luma(uTonsS))) * ws * 0.42 + (uTonsR - vec3(luma(uTonsR))) * wr * 0.42;
+    col = clamp(c * (l / max(luma(c), 1e-4)), 0.0, 1.0);
+  }
   if (uPele != 0.0 || uTemHsl > 0.5) {
     vec3 h = rgb2hsv(col); float hd = h.x * 360.0, dh = 0.0, ds = 0.0, dl = 0.0;
     if (uTemHsl > 0.5) {
@@ -533,7 +539,7 @@ export class Render {
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(p, 'aPos'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     this.u = {};
-    for (const n of ['uImg', 'uLut', 'uLutN', 'uLutMin', 'uLutMax', 'uMix', 'uExp', 'uHalo', 'uGrain', 'uGrainSize', 'uSoft', 'uSeed', 'uTex', 'uOut', 'uHasFilm', 'uBypass', 'uAuto', 'uPre', 'uPost', 'uSoftCh', 'uRes', 'uRet', 'uSep', 'uPele6', 'uPele5', 'uFaceLod', 'uFace', 'uG0', 'uDust', 'uLeak', 'uDustSeed', 'uLeakSeed', 'uLeakType', 'uLeakP', 'uPush', 'uVenc', 'uGrainMul', 'uVencCor', 'uBri', 'uCon', 'uRea', 'uSom', 'uBra', 'uPre2', 'uSat', 'uVib', 'uPele', 'uFade', 'uVig', 'uNit', 'uClar', 'uDif', 'uTemCurva', 'uTemHsl', 'uHslH', 'uHslS', 'uHslL', 'uCurva', 'uGeo', 'uTexel', 'uCorte', 'uQ', 'uRotCS', 'uPer', 'uLen', 'uEsp', 'uGrainT', 'uGrainCor', 'uGrainCrom', 'uAlvo', 'uFlash', 'uAmpl', 'uHor', 'uCort', 'uFlashP', 'uFlashCor', 'uFlashAmb', 'uFlashR', 'uPtA', 'uPtB', 'uPtC', 'uNPt', 'uVerMasc', 'uLenteA'])
+    for (const n of ['uImg', 'uLut', 'uLutN', 'uLutMin', 'uLutMax', 'uMix', 'uExp', 'uHalo', 'uGrain', 'uGrainSize', 'uSoft', 'uSeed', 'uTex', 'uOut', 'uHasFilm', 'uBypass', 'uAuto', 'uPre', 'uPost', 'uSoftCh', 'uRes', 'uRet', 'uSep', 'uPele6', 'uPele5', 'uFaceLod', 'uFace', 'uG0', 'uDust', 'uLeak', 'uDustSeed', 'uLeakSeed', 'uLeakType', 'uLeakP', 'uPush', 'uVenc', 'uGrainMul', 'uVencCor', 'uBri', 'uCon', 'uRea', 'uSom', 'uBra', 'uPre2', 'uSat', 'uVib', 'uPele', 'uFade', 'uVig', 'uNit', 'uClar', 'uDif', 'uTemCurva', 'uTemHsl', 'uHslH', 'uHslS', 'uHslL', 'uCurva', 'uGeo', 'uTexel', 'uCorte', 'uQ', 'uRotCS', 'uPer', 'uLen', 'uEsp', 'uGrainT', 'uGrainCor', 'uGrainCrom', 'uAlvo', 'uFlash', 'uAmpl', 'uHor', 'uCort', 'uFlashP', 'uFlashCor', 'uFlashAmb', 'uFlashR', 'uPtA', 'uPtB', 'uPtC', 'uNPt', 'uVerMasc', 'uLenteA', 'uTonsS', 'uTonsR', 'uTonsEq'])
       this.u[n] = gl.getUniformLocation(p, n);
     gl.uniform1i(this.u.uImg, 0); gl.uniform1i(this.u.uLut, 1); gl.uniform1i(this.u.uCurva, 2);
     this.img = gl.createTexture(); this.lut = gl.createTexture(); this.curva = gl.createTexture(); this.curvaChave = '';
@@ -611,6 +617,8 @@ export class Render {
       ['uPele', 'pele'], ['uVig', 'vinheta'], ['uClar', 'clareza'], ['uLenteA', 'lenteAntiga']]) gl.uniform1f(u[n], z(k));
     // "Analógico" (estudo do Analog Feel do RNI): uma barra que junta maciez, brilho nas luzes e preto aberto;
     // Difusão e Esmaecer continuam como ajuste fino e somam com ela
+    const corDe = (h, f) => { if (!f) return [0, 0, 0]; const k = (n) => (n + h / 60) % 6, c = (n) => 1 - Math.max(0, Math.min(k(n), 4 - k(n), 1)); return [c(5) * f, c(3) * f, c(1) * f]; };
+    gl.uniform3fv(u.uTonsS, corDe(s.tonsSomH ?? 0, bypass ? 0 : s.tonsSomS || 0)); gl.uniform3fv(u.uTonsR, corDe(s.tonsRealH ?? 0, bypass ? 0 : s.tonsRealS || 0)); gl.uniform1f(u.uTonsEq, s.tonsEquil || 0);
     const an = z('analogico');
     gl.uniform1f(u.uDif, Math.min(1, z('difusao') + 0.4 * an));
     gl.uniform1f(u.uFade, Math.min(1, z('esmaecer') + 0.35 * an));
