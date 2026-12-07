@@ -403,6 +403,22 @@
     #aviso.cartao .sub { color: var(--ambar); }
     #dica button { color: #FF4A55; }
   }
+  /* ================= Limpeza (52.3, 07/12/2026) =================
+     Sem pontinhos soltos: o que foi mexido fica com o nome em vermelho. Uma letra só no painel: os nomes dos controles,
+     as opções, os valores e o número sobre a foto também na letra condensada (frases de dica continuam na do celular). */
+  .ferramentas button.mudou::after, .subs button.mudou::after, .selParams button.mudou::after { content: none; }
+  .ferramentas button.mudou:not(.on), .subs button.mudou:not(.on), .selParams button.mudou:not(.on) { color: var(--seg); }
+  .ib.mudou::after { content: none; } .ib.mudou { color: var(--seg); }
+  .ctl label, .ctl output, .ctl.linha output, .regua output, .escolha button, .escolha label, .selParams button, .acoes button, .canais button,
+  .enq-props button, .enq-ferr button, .ficha dt, .ficha .botoes button, .ficha .formatos button, #numero small, .selAcoes button {
+    font-family: var(--cond); font-weight: 500; letter-spacing: .03em; }
+  .ctl label, .escolha button, .escolha label, .selParams button, .acoes button, .canais button, .enq-ferr button, .ficha dt, .ficha .botoes button, .ficha .formatos button, #numero small, .selAcoes button { text-transform: uppercase; }
+  .ctl label, .escolha label { font-size: 13px; color: var(--muted); }
+  .ctl output, .ctl.linha output { font-size: 14px; font-variant-numeric: tabular-nums; }
+  .escolha button { font-size: 13.5px; }
+  #numero small { font-size: 15px; letter-spacing: .06em; }
+  .ficha .botoes .pri, .ficha .botoes button.pri { background: var(--seg); color: #fff; border-color: var(--seg); }
+  .ficha .campo:focus, textarea.campo:focus, input.campo:focus { outline: 2px solid var(--seg); outline-offset: 0; border-color: var(--seg); }
 </style>
 </head>
 <body>
@@ -429,7 +445,7 @@
     <h1>Revela</h1>
     <p>Sua foto digital, revelada em filme.</p>
     <button id="bAbrir2">Abrir uma foto</button>
-    <small class="versao">versão 52.2 · 07/12/2026</small>
+    <small class="versao">versão 52.3 · 07/12/2026</small>
   </div>
   <div id="selo">ORIGINAL</div>
   <div id="aviso"></div>

@@ -22,24 +22,24 @@ const LUZES = [
 
 const CATS = [{ id: 'filmes', n: 'Filmes' }, { id: 'receitas', n: 'Receitas' }, { id: 'minhas', n: 'Minhas' }];
 
-// receitas: um toque aplica filme + revelação + textura. Nomes clássicos (sem nomes de pessoas); o fotógrafo que
-// inspirou fica só na receita (insp), nunca no filme (pedido do usuário, 07/12/2026). Fontes em pesquisa/receitas.md. Tudo continua ajustável depois.
+// receitas: um toque aplica filme + revelação + textura. Nomes clássicos (sem nomes de pessoas); as inspirações ficam
+// só na pesquisa (pesquisa/receitas.md), não na tela. Tudo continua ajustável depois. Tudo continua ajustável depois.
 const RECEITAS = [
-  { id: 'r_silver_puxado', insp: 'Sebastião Salgado e Fan Ho', g: 'Preto e branco', n: 'Silver 400 · Puxado', nota: 'P&B documental: puxado dois pontos, pretos densos, grão forte',
+  { id: 'r_silver_puxado', g: 'Preto e branco', n: 'Silver 400 · Puxado', nota: 'P&B documental: puxado dois pontos, pretos densos, grão forte',
     s: { filme: 'silver400', puxar: 2, grao: 0.55, graoTamanho: 1.3 } },
   { id: 'r_silver_noturno', g: 'Preto e branco', n: 'Silver 400 · Noturno', nota: 'Rua à noite em P&B cru: puxado ao máximo, contraste duro, grão áspero e grosso',
     s: { filme: 'silver400', puxar: 3, exposicao: -0.3, grao: 0.8, graoTamanho: 1.7, graoTipo: 'aspero' } },
-  { id: 'r_silver_epico', insp: 'Sebastião Salgado', g: 'Preto e branco', n: 'Silver 400 · Épico', nota: 'P&B épico: céu queimado, entorno escuro, o assunto acende como na ampliação',
+  { id: 'r_silver_epico', g: 'Preto e branco', n: 'Silver 400 · Épico', nota: 'P&B épico: céu queimado, entorno escuro, o assunto acende como na ampliação',
     s: { filme: 'silver400', puxar: 0.8, grao: 0.45, amplCeu: 0.7, pontos: [{ x: 0.5, y: 0.5, tam: 0.45, luz: 0.35, entorno: 0.5 }] } },
-  { id: 'r_silver_retrato', insp: 'Peter Lindbergh', g: 'Preto e branco', n: 'Silver Portrait · Grão', nota: 'Retrato P&B com grão aparente e contraste macio',
+  { id: 'r_silver_retrato', g: 'Preto e branco', n: 'Silver Portrait · Grão', nota: 'Retrato P&B com grão aparente e contraste macio',
     s: { filme: 'silverportrait', puxar: 0.8, grao: 0.5, graoTamanho: 1.15 } },
-  { id: 'r_portrait_claro', insp: 'Tim Walker', g: 'Cor', n: 'Portrait 160 · Claro', nota: 'Luz clara e etérea: superexposto, pastel, pele suave',
+  { id: 'r_portrait_claro', g: 'Cor', n: 'Portrait 160 · Claro', nota: 'Luz clara e etérea: superexposto, pastel, pele suave',
     s: { filme: 'portrait160', exposicao: 0.5, puxar: -0.5, grao: 0.18 } },
-  { id: 'r_portrait_puxado', insp: 'Nan Goldin', g: 'Cor', n: 'Portrait 400 · Puxado', nota: 'Intimidade de flash e noite: cor quente, grão aparente',
+  { id: 'r_portrait_puxado', g: 'Cor', n: 'Portrait 400 · Puxado', nota: 'Intimidade de flash e noite: cor quente, grão aparente',
     s: { filme: 'portrait400', puxar: 1.5, grao: 0.45, cenaTemp: 0.1 } },
-  { id: 'r_chrome_rua', insp: 'Alex Webb e Steve McCurry', g: 'Cor', n: 'Chrome 64 · Rua', nota: 'Rua em cor: luz dura, vermelhos quentes, sombras que contam história',
+  { id: 'r_chrome_rua', g: 'Cor', n: 'Chrome 64 · Rua', nota: 'Rua em cor: luz dura, vermelhos quentes, sombras que contam história',
     s: { filme: 'chrome64', puxar: 0.5, grao: 0.28, poeira: 0.18 } },
-  { id: 'r_chrome_vencido', insp: 'Saul Leiter', g: 'Cor', n: 'Chrome 64 · Vencido', nota: 'Cor de rua silenciosa: cromo vencido, cor contida e véu macio',
+  { id: 'r_chrome_vencido', g: 'Cor', n: 'Chrome 64 · Vencido', nota: 'Cor de rua silenciosa: cromo vencido, cor contida e véu macio',
     s: { filme: 'chrome64', vencido: 0.45, grao: 0.32, poeira: 0.22 } },
   { id: 'r_chrome_chuva', g: 'Cor', n: 'Chrome 64 · Chuva', nota: 'Cor suave, quase pintada: cromo um pouco vencido, luz difusa, grão colorido',
     s: { filme: 'chrome64', vencido: 0.3, exposicao: 0.2, difusao: 0.35, grao: 0.3, graoTipo: 'colorido' } },
@@ -47,7 +47,7 @@ const RECEITAS = [
     s: { filme: 'gold200', exposicao: 0.35, difusao: 0.25, halacao: 0.15, grao: 0.3 } },
   { id: 'r_portrait800_cidade', g: 'Noite e flash', n: 'Portrait 800 · Cidade', nota: 'Noite na cidade em cor: puxado, quente e denso, grão colorido',
     s: { filme: 'portrait800', puxar: 1.3, grao: 0.5, graoTipo: 'colorido', halacao: 0.2 } },
-  { id: 'r_tungsten_noite', insp: 'Todd Hido', g: 'Noite e flash', n: 'Tungsten 800 · Noite', nota: 'Noite de cinema puxada: halo forte nas luzes, grão de filme rápido',
+  { id: 'r_tungsten_noite', g: 'Noite e flash', n: 'Tungsten 800 · Noite', nota: 'Noite de cinema puxada: halo forte nas luzes, grão de filme rápido',
     s: { filme: 'tungsten800', puxar: 1, halacao: 0.6, grao: 0.45 } },
   { id: 'r_gold_flash', g: 'Noite e flash', n: 'Gold 200 · Flash', nota: 'Festa dos anos 90: flash direto, fundo escuro, cor quente de filme comum',
     s: { filme: 'gold200', flash: 0.75, flashEstilo: 'anos90', grao: 0.35, graoTipo: 'colorido' } },
@@ -63,7 +63,7 @@ function aplicaReceita(r) {
   const rs = { ...r.s }; if (rs.pontos && (s.pontos || []).length) delete rs.pontos;   // os pontos que você já pôs nesta foto ficam
   Object.assign(s, rs); s.receita = r.id;
   R.setFilm(filmeAtual()); montaFaixa(); sincroniza(); desenha(); memoriza();
-  if (celular()) aviso(r.nota, { titulo: r.n, sub: [r.insp ? 'inspirada em ' + r.insp : '', f ? 'filme ' + f.meta.nome : ''].filter(Boolean).join(' · ') });
+  if (celular()) aviso(r.nota, { titulo: r.n });   // só o nome e uma característica rápida (pedido do usuário, 07/12/2026)
 }
 
 // ------------------------------------------------------------ estado da edição
@@ -181,7 +181,7 @@ function montaFaixa() {
   } else if (catAtual === 'receitas') {
     let g = null;
     for (const r of RECEITAS) {
-      if (r.g !== g) { g = r.g; const l = document.createElement('div'); l.className = 'film rotulo'; l.innerHTML = `<span>${g}</span>`; fx.append(l); }   // a família, entre os grupos
+      if (r.g !== g) g = r.g;   // as receitas seguem em família (P&B, cor, noite), sem rótulo solto na faixa
       const f = filmes.find((x) => x.meta.id === r.s.filme);
       const b = document.createElement('button'); b.className = 'film' + (s.receita === r.id ? ' on' : '');
       const c = document.createElement('canvas'); c.width = c.height = 148;
@@ -242,7 +242,7 @@ function fichaFilme(id) {
 function fichaReceita(r) {
   const f = filmes.find((x) => x.meta.id === r.s.filme);
   folha(`<div class="ficha"><h3>${esc(r.n)}</h3><p class="alma">${esc(r.nota)}</p>
-    <dl>${r.insp ? `<dt>Inspirada em</dt><dd>${esc(r.insp)}</dd>` : ''}<dt>Filme</dt><dd>${esc(f?.meta.nome || 'Digital')}</dd></dl>
+    <dl><dt>Filme</dt><dd>${esc(f?.meta.nome || 'Digital')}</dd></dl>
     <div class="botoes"><button class="fecha">Fechar</button><button class="pri">Usar esta receita</button></div></div>`);
   folhaEl.querySelector('.fecha').onclick = fechaFolha;
   folhaEl.querySelector('.pri').onclick = () => { fechaFolha(); aplicaReceita(r); };
@@ -394,20 +394,20 @@ const CTL = {
   nitidez: { n: 'Nitidez', min: -1, max: 1, passo: 0.01, fmt: (v) => (Math.abs(v) < 0.005 ? '0' : v < 0 ? 'papel ' + Math.round(-v * 100) : '+' + Math.round(v * 100)) },   // como no RNI: − = maciez da cópia em papel
   vinheta: { n: 'Vinheta', min: -1, max: 1, passo: 0.01, fmt: (v) => (Math.abs(v) < 0.005 ? '0' : (v < 0 ? 'clara ' : 'escura ') + Math.round(Math.abs(v) * 100)) },
   difusao: { n: 'Difusão', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) },
-  analogico: { n: 'Analógico', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) },   // maciez + brilho nas luzes + preto aberto
+  analogico: { n: 'Força', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) },   // maciez + brilho nas luzes + preto aberto
   lenteAntiga: { n: 'Lente antiga', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) },
-  flash: { n: 'Flash', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) },
+  flash: { n: 'Força', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) },
   amplCeu: { n: 'Céu', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) },
   flashAlcance: { n: 'Alcance do flash', min: 0, max: 1, passo: 0.01, fmt: (v) => (v < 0.34 ? 'perto ' : v > 0.66 ? 'longe ' : '') + Math.round(v * 100) },
   endireitar: { n: 'Endireitar', min: -45, max: 45, passo: 0.1, fmt: (v) => (Math.abs(v) < 0.05 ? '0°' : v.toFixed(1).replace('.', ',') + '°') },
   cenaMatiz: { n: 'Matiz', min: -1, max: 1, passo: 0.01, fmt: sinal },
-  grao: { n: 'Grão', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) },
+  grao: { n: 'Quantidade', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) },
   graoTamanho: { n: 'Tamanho do grão', min: 0.5, max: 2.5, passo: 0.05, fmt: (v) => v.toFixed(2).replace('.', ',') },
   halacao: { n: 'Halação', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) },
   puxar: { n: 'Puxar', min: -1, max: 3, passo: 0.1, fmt: (v) => (Math.abs(v) < 0.05 ? 'normal' : (v > 0 ? 'puxado +' : 'segurado ') + v.toFixed(1).replace('.', ',')) },
   vencido: { n: 'Vencido', min: 0, max: 1, passo: 0.01, fmt: (v) => (v < 0.01 ? 'novo' : Math.round(v * 100)) },
   poeira: { n: 'Poeira', min: -1, max: 1, passo: 0.01, fmt: (v) => (v === 0 ? '0' : (v > 0 ? 'branca ' : 'preta ') + Math.round(Math.abs(v) * 100)) },   // como no RNI: meio = sem, direita = branca, esquerda = preta
-  luzVazada: { n: 'Luz vazada', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) },
+  luzVazada: { n: 'Força', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) },
   separacao: { n: 'Separação do rosto', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) + (v < 0.2 ? ' · suave' : v > 0.8 ? ' · forte' : '') },
   rostoTam: { n: 'Tamanho do rosto', min: 0.5, max: 2, passo: 0.05, fmt: (v) => v.toFixed(2) },
   caraterFilme: { n: 'Nitidez do filme', min: 0, max: 1, passo: 0.01, fmt: (v) => Math.round(v * 100) },
@@ -423,6 +423,17 @@ function controle(k, pai) {
   r.addEventListener('change', memoriza);
   r.addEventListener('dblclick', () => { s[k] = PADRAO[k] ?? 0; if (k === 'grao' || k === 'halacao') { const a = filmeAtual()?.meta.analogico || {}; s[k] = (k === 'grao' ? a.grao : a.halacao) ?? 0; } sincroniza(); desenha(); memoriza(); });
 }
+// toque duplo numa barra (no botão ou em qualquer ponto dela) volta ao ponto inicial, como no RNI: no celular o navegador
+// não manda "dblclick" para a barra, então os dois toques rápidos e parados viram um.
+{ let ult = null;
+  document.addEventListener('pointerdown', (e) => { if (e.target.type === 'range') e.target._ini = [e.clientX, e.clientY, Date.now()]; e.target._t0 = performance.now(); }, true);
+  document.addEventListener('pointerup', (e) => {
+    const r = e.target, i = r._ini; if (r.type !== 'range' || !i) return;
+    const parado = Math.hypot(e.clientX - i[0], e.clientY - i[1]) < 12 && Date.now() - i[2] < 350;
+    if (!parado) { ult = null; return; }
+    if (ult && ult.r === r && i[2] - ult.t < 600) { ult = null; r.dispatchEvent(new Event('dblclick')); if (navigator.vibrate) navigator.vibrate(8); }
+    else ult = { r, t: i[2] };   // conta do primeiro toque: o celular pode demorar a redesenhar a foto entre os dois
+  }, true); }
 // barra como no RNI: acende o trecho entre o zero e o botão; nas de dois lados, um pontinho marca o zero
 function pintaBarra(r) {
   const mn = +r.min, mx = +r.max, v = +r.value, bi = mn < 0 && mx > 0, z = bi ? (0 - mn) / (mx - mn) : 0, p = (v - mn) / (mx - mn);
@@ -798,7 +809,7 @@ const GRUPOS = {
   'p-analogico': [   // reorganizado em 07/12/2026 (estudo do RNI): textura, luz, lente e laboratório
     { id: 'grao', n: 'Grão', el: ['grao', 'graoTamanho', '#e_graoTipo'], sec: 'Textura', muda: () => Math.abs(s.grao - padraoDe('grao')) > 1e-6 || Math.abs(s.graoTamanho - padraoDe('graoTamanho')) > 1e-6 || s.graoTipo !== 'classico' },
     { id: 'poeira', n: 'Poeira', el: ['poeira'] },
-    { id: 'analogico', n: 'Analógico', el: ['analogico', 'difusao', 'esmaecer'], sub: true, sec: 'Luz' },
+    { id: 'analogico', n: 'Atmosfera', el: ['analogico', 'difusao', 'esmaecer'], sub: true, sec: 'Luz' },
     { id: 'halacao', n: 'Halação', el: ['halacao'] },
     { id: 'luzvazada', n: 'Luz vazada', el: ['luzVazada', '#e_luzTipo'] },
     { id: 'flash', n: 'Flash', el: ['#e_flashEstilo', 'flash', 'flashAlcance', '#dicaFlash'], muda: () => s.flash > 0 },
@@ -847,7 +858,7 @@ for (const [pag, grupos] of Object.entries(GRUPOS)) {
     p.append(w);
     const b = document.createElement('button'); b.dataset.g = g.id; b.textContent = g.n; b.setAttribute('role', 'tab');
     b.onclick = () => mostraGrupo(pag, g.id);
-    if ((g.sec || g.fam) && g !== grupos[0] && pag !== 'p-ajustes') b.classList.add('fam');   // um respiro entre as famílias (Ajustes tem poucas: sem respiro)   // um respiro entre as famílias
+    // sem separador entre famílias: a linha fica limpa (07/12/2026)
     bar.append(b);
   }
   p.prepend(bar); mostraGrupo(pag, grupos[0].id);
