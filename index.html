@@ -381,6 +381,28 @@
   .ficha h3 { font-weight: 600; font-size: 24px; }
   #vazio button, .exportar { font-weight: 600; font-size: 14px; letter-spacing: .05em; }
   #numero { font-weight: 600; font-size: 48px; }
+  /* ================= Luz de segurança (52.2, 07/12/2026): o vermelho do laboratório, o mesmo do ícone =================
+     Fundo preto (escuro) ou quase branco (claro), como antes. O vermelho entra só nos destaques: o que está escolhido,
+     o trecho aceso das barras, a borda do filme, os pontinhos de "mexido" e o Exportar. No escuro, os valores em âmbar. */
+  :root { --seg: #C8102E; --seg-texto: #fff; --ambar: #E0892E; }
+  .abas button.on, .ferramentas button.on, .variacoes button.on, .escolha button.on, .canais button.on, .acoes button.on,
+  .enq-props button.on, .selParams button.on, .selAcoes button.on, #vazio button, .exportar {
+    background: var(--seg); color: var(--seg-texto); border-color: var(--seg); }
+  .ficha .formatos button.on, .ficha .opcao:hover { border-color: var(--seg); }
+  .film.on canvas, .film.on .ph { outline-color: var(--seg); }
+  .ferramentas button.mudou::after, .subs button.mudou::after, .ib.mudou::after, .cores button.mudou::after, .enq-ferr button.mudou::after, .selParams button.mudou::after { background: #E0302A; }
+  .ferramentas button.on.mudou::after { background: #fff; }
+  .subs button.on { box-shadow: inset 0 0 0 1px var(--seg); }
+  input[type=range]::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--line) calc(9px + (100% - 18px) * var(--a, 0)), var(--seg) 0 calc(9px + (100% - 18px) * var(--b, 0)), var(--line) 0); }
+  input[type=range]::-moz-range-track { background: linear-gradient(90deg, var(--line) calc(9px + (100% - 18px) * var(--a, 0)), var(--seg) 0 calc(9px + (100% - 18px) * var(--b, 0)), var(--line) 0); }
+  .regua .agulha { background: var(--seg); }
+  #pontos .pt.sel b { background: var(--seg); color: #fff; }
+  #dica button { color: var(--seg); }
+  @media (prefers-color-scheme: dark) {
+    .ctl output, .ctl.linha output, .regua output { color: var(--ambar); }
+    #aviso.cartao .sub { color: var(--ambar); }
+    #dica button { color: #FF4A55; }
+  }
 </style>
 </head>
 <body>
@@ -407,7 +429,7 @@
     <h1>Revela</h1>
     <p>Sua foto digital, revelada em filme.</p>
     <button id="bAbrir2">Abrir uma foto</button>
-    <small class="versao">versão 52.1 · 07/12/2026</small>
+    <small class="versao">versão 52.2 · 07/12/2026</small>
   </div>
   <div id="selo">ORIGINAL</div>
   <div id="aviso"></div>
