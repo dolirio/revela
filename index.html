@@ -503,6 +503,9 @@
   @media (min-width: 900px) {
     .faixa .familia { flex-basis: 100%; height: auto; margin: 6px 0 -4px; writing-mode: horizontal-tb; transform: none; text-align: left; border: 0; padding: 0; font-size: 12px; }
   }
+  /* abertura em tela cheia (57.2): no tablet e no computador a tela de boas-vindas ocupa tudo, sem faixa em cima nem coluna vazia à direita */
+  body:not(.com-foto) { background: var(--palco); }
+  @media (min-width: 900px) { body:not(.com-foto) { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
@@ -527,7 +530,7 @@
     <h1>Revela</h1>
     <p>Sua foto digital, revelada em filme.</p>
     <button id="bAbrir2">Abrir uma foto</button>
-    <small class="credito">elaborado por <b>@doliriovilela</b><br>inspirado em filmes reais · <span class="versao">versão 57.1 · 09/12/2026</span></small>
+    <small class="credito">elaborado por <b>@doliriovilela</b><br>inspirado em filmes reais · <span class="versao">versão 57.2 · 09/12/2026</span></small>
   </div>
   <div id="selo">ORIGINAL</div>
   <div id="aviso"></div>
