@@ -1,4 +1,6 @@
-# Revela · versão 57 (09/12/2026)
+# Revela · versão 57.1 (09/12/2026)
+
+57.1: o app não reabre mais uma foto antiga ao ser aberto. A foto só volta se você a editou, não exportou depois da última mudança e faz menos de 24 horas (é o caso do Android fechar o app no meio do trabalho).
 
 57: seis filmes novos (agora são 18): Daily 400, Night 1600, Cinema 250, Silver 3200, Instant 600 e Cross 100. Na faixa, os filmes aparecem separados por família (Cor, Cromo, Cinema, P&B, Especiais). O antigo Chrome 100 agora se chama Deep 100 (é o mesmo filme). Teste: abra uma foto, passe pelos filmes novos e segure o dedo num deles para ver a ficha.
 

@@ -1386,7 +1386,9 @@ async function grava(chave, valor) {
 async function le(chave) {
   try { const db = await banco(); const v = await new Promise((ok, erro) => { const g = db.transaction('sessao').objectStore('sessao').get(chave); g.onsuccess = () => ok(g.result); g.onerror = () => erro(g.error); }); db.close(); return v; } catch { return null; }
 }
-function guardaFoto(file) { grava('foto', { blob: file, nome: file.name, tipo: file.type, quando: Date.now() }); grava('estado', null); }
+function guardaFoto(file) { grava('foto', { blob: file, nome: file.name, tipo: file.type, quando: Date.now() }); grava('estado', null); grava('exportado', null); }
+// (57.1) a edição que foi exportada: se o app fechar depois disso, sem mudança nova, não há o que recuperar
+function marcaExportada() { grava('exportado', JSON.stringify(s)); }
 let tGuarda = 0;
 function guardaEstado(ja = false) {
   if (!foto) return;
@@ -1398,10 +1400,15 @@ function guardaEstado(ja = false) {
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') guardaEstado(true); });   // ao sair para outro app
 addEventListener('pagehide', () => guardaEstado(true));
 async function recuperaSessao() {
-  const f = await le('foto'), e = await le('estado');
-  if (!f?.blob || foto) return;
-  if (Date.now() - (f.quando || 0) > 1000 * 60 * 60 * 24 * 7) return;   // mais de uma semana: começa limpo
-  await abre(new File([f.blob], f.nome || 'foto.jpg', { type: f.tipo || f.blob.type }), e?.s ? e : { s: {}, hist: [], hi: -1 });
+  // (57.1) só volta o trabalho pela metade: foto editada, não exportada depois da última mudança, nas últimas 24 horas.
+  // Antes voltava qualquer foto da última semana, até uma já exportada ou nem editada.
+  const f = await le('foto'), e = await le('estado'), x = await le('exportado');
+  if (!f?.blob || foto || !e?.s) return;
+  if (Date.now() - (e.quando || f.quando || 0) > 1000 * 60 * 60 * 24) return;   // mais de um dia: começa limpo
+  const ign = new Set(['semente', 'sorte', 'sorteLuz', 'rosto']);
+  if (!Object.keys(PADRAO).some((k) => !ign.has(k) && JSON.stringify(e.s[k] ?? PADRAO[k]) !== JSON.stringify(PADRAO[k]))) return;   // sem edição
+  if (x && x === JSON.stringify(e.s)) return;   // já exportada assim
+  await abre(new File([f.blob], f.nome || 'foto.jpg', { type: f.tipo || f.blob.type }), e);
 }
 // a placa de vídeo pode "esquecer" a imagem (pouca memória): recarrega e a sessão guardada volta sozinha
 tela.addEventListener('webglcontextlost', (e) => { e.preventDefault(); guardaEstado(true); });
@@ -1529,9 +1536,9 @@ async function exporta(destino) {
     const arq = await revela(E, foto.cheio ? await foto.cheio() : foto.bitmap, s, foto.nome, exp.formato, +exp.tamanho, exp.exif ? foto.exif : null);
     const W = c.width, H = c.height;
     E.gl.getExtension('WEBGL_lose_context')?.loseContext();
-    if (destino === 'compartilhar') { await compartilha([arq]); aviso(''); return; }
-    if (alvo) { const w = await alvo.createWritable(); await w.write(arq); await w.close(); feito(`Original substituído (${W}×${H})`); return; }
-    await salva([arq]);
+    if (destino === 'compartilhar') { await compartilha([arq]); aviso(''); marcaExportada(); return; }
+    if (alvo) { const w = await alvo.createWritable(); await w.write(arq); await w.close(); marcaExportada(); feito(`Original substituído (${W}×${H})`); return; }
+    await salva([arq]); marcaExportada();
     feito(nativo() ? 'Salvo em Imagens › Revela' : `Foto salva (${W}×${H}, ${exp.formato.toUpperCase()})`);
   } catch (err) { console.error(err); aviso('Falha ao exportar: ' + err.message); }
 }
