@@ -1,4 +1,6 @@
-# Revela · versão 56 (09/12/2026)
+# Revela · versão 57 (09/12/2026)
+
+57: seis filmes novos (agora são 18): Daily 400, Night 1600, Cinema 250, Silver 3200, Instant 600 e Cross 100. Na faixa, os filmes aparecem separados por família (Cor, Cromo, Cinema, P&B, Especiais). O antigo Chrome 100 agora se chama Deep 100 (é o mesmo filme). Teste: abra uma foto, passe pelos filmes novos e segure o dedo num deles para ver a ficha.
 
 56: cópia de segurança das receitas. Em Receitas › Importar, "Guardar todas as receitas" salva um arquivo (revela-receitas-data.json). Para trazer de volta, ou passar do celular para o computador, escolha esse arquivo em "Escolher arquivo" no mesmo lugar. Receitas repetidas não entram duas vezes.
 

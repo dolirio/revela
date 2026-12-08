@@ -12,7 +12,7 @@ const { chromium, devices } = require('playwright');
     r.vazio = await p.isVisible('#vazio');
     await p.setInputFiles('#arquivo', o + '/teste_rosto.jpg'); await p.waitForTimeout(3500);
     r.filmes = (await p.locator('.film span').allTextContents()).length;
-    for (const n of ['Portrait 400', 'Portrait 160', 'Editorial 100', 'Chrome 100', 'Chrome 64', 'Pro 400', 'Tungsten 800', 'Silver 400', 'Silver Portrait']) { await p.locator('.film', { hasText: n }).first().click(); await p.waitForTimeout(250); }
+    for (const n of ['Portrait 400', 'Portrait 160', 'Editorial 100', 'Deep 100', 'Chrome 64', 'Pro 400', 'Tungsten 800', 'Silver 400', 'Silver Portrait']) { await p.locator('.film', { hasText: n }).first().click(); await p.waitForTimeout(250); }
     await p.locator('.film', { hasText: 'Portrait 160' }).first().click(); await p.waitForTimeout(500);
     await clica('.abas button[data-p="ajustes"]');
     for (const [k, v] of [['exposicao', 0.5], ['cenaTemp', 0.2], ['cenaMatiz', -0.1]]) await set(k, v);

@@ -44,7 +44,9 @@ def identidade(x, A):
     if A.get('pb'):
         x = np.repeat((x @ [0.2126, 0.7152, 0.0722])[..., None], 3, -1)
     x = x * np.array(A.get('calor', [1, 1, 1]))
-    v = enc(np.clip(x, 0, 1)); v = np.stack([curva(v[..., i], A) for i in range(3)], -1)
+    # (57) curva por canal (revelação cruzada, instantâneo): 'canais' = [ajustes do R, do G, do B] por cima da curva comum
+    can = A.get('canais') or [{}, {}, {}]
+    v = enc(np.clip(x, 0, 1)); v = np.stack([curva(v[..., i], {**A, **can[i]}) for i in range(3)], -1)
     # luzes: clareia só a parte de cima da curva (os médios e as sombras ficam). Comparação com as curvas do VSCO
     # (pesquisa/vsco_curvas.md): os brancos do Revela saíam acinzentados.
     hl = A.get('luzes', 0.0)
@@ -79,7 +81,8 @@ FILMES = [
     dict(id='editorial100', nome='Editorial 100', inspirado='Kodak Ektachrome E100', base='ka100', grao=0.12,
          nota='retrato de revista: pele luminosa, pretos profundos, cor controlada', luzes=0.4, calor=[1.0, 1.0, 1.0], contraste=1.34, preto=0.0, branco=0.99, sat=1.05, expo=0.1,
          faixas=[(45, 3, 0.92, 20), (15, -3, 1.2, 18), (250, -6, 1.15, 30), (130, -4, 0.9, 30)], sombra=(0, -3), luz=(2, 6)),
-    dict(id='chrome100', nome='Chrome 100', inspirado='Kodak Ektar 100', base='ke100', grao=0.12,
+    # (57) o Ektar é negativo, não cromo: o nome mudou para Deep 100; o id continua chrome100 (receitas guardadas)
+    dict(id='chrome100', nome='Deep 100', inspirado='Kodak Ektar 100', base='ke100', grao=0.12,
          nota='cor densa, azul profundo, contraste firme', luzes=0.3, calor=[0.98, 1.0, 1.03], contraste=1.35, preto=0.0, branco=1.0, sat=1.15, expo=-0.05,
          faixas=[(270, -8, 1.35, 30), (35, 0, 0.82, 18), (60, 0, 0.9, 20)], sombra=(-1, -5), luz=(0, 1)),
     dict(id='vivid50', nome='Vivid 50', inspirado='Fujichrome Velvia 50 (sobre a base do cromo E100)', base='ka100', grao=0.1,
@@ -98,19 +101,54 @@ FILMES = [
          nota='preto e branco épico: pretos profundos, céus dramáticos', pb=True, contraste=1.45, preto=0.0, branco=1.0, piv=0.42),
     dict(id='silverportrait', nome='Silver Portrait', inspirado='Fujifilm Acros com filtro verde', base='lb', grao=0.25,
          nota='preto e branco íntimo: pele luminosa, contraste macio', pb=True),
+    # ---- 57 (09/12/2026): seis filmes, cada um com uma situação que nenhum outro cobre (pesquisa/filmes_finais.md)
+    dict(id='daily400', nome='Daily 400', inspirado='Fujicolor Superia 400', base='ku400', grao=0.34,
+         nota='o dia a dia dos anos 2000: verdes puxando para o ciano, contraste firme, cor contida',
+         luzes=0.25, calor=[0.99, 1.0, 1.0], contraste=1.22, preto=0.02, branco=0.98, sat=0.9, expo=0.25,
+         faixas=[(125, 20, 0.92, 28), (230, -6, 0.95, 30), (20, -4, 1.05, 16), (60, -4, 0.9, 20)], sombra=(-3, -1), luz=(0, 3)),
+    dict(id='night1600', nome='Night 1600', inspirado='Fujicolor Natura 1600', base='kp800', grao=0.44, grao_tam=1.25,
+         nota='noite fria: luz da rua esverdeada, pele neutra no flash, grão aparente',
+         luzes=0.18, calor=[0.95, 1.0, 1.04], contraste=1.12, preto=0.03, branco=0.97, sat=0.88, expo=0.2,
+         faixas=[(130, 22, 0.9, 30), (230, -8, 1.05, 30), (55, 6, 0.9, 20), (25, -2, 0.95, 16)], sombra=(-6, -5), luz=(1, 4)),
+    dict(id='cinema250', nome='Cinema 250', inspirado='Kodak Vision3 250D', base='kp160', grao=0.2,
+         nota='cena de cinema à luz do dia: luzes macias, cor contida, sombras levemente frias',
+         luzes=0.12, calor=[1.02, 1.0, 0.98], contraste=1.08, preto=0.015, branco=0.955, sat=0.88, expo=0.15,
+         faixas=[(120, -10, 0.82, 30), (235, -10, 0.9, 32), (45, 3, 1.06, 20), (60, -4, 0.92, 18)], sombra=(-4, -6), luz=(3, 9)),
+    dict(id='silver3200', nome='Silver 3200', inspirado='Ilford Delta 3200 puxado', base='kx400', grao=0.62, grao_tam=1.7,
+         nota='preto e branco da noite e do show: grão grande, pretos fundos, luzes que estouram',
+         pb=True, contraste=1.32, preto=0.012, branco=1.0, piv=0.4, expo=0.25),
+    dict(id='instant600', nome='Instant 600', inspirado='Polaroid 600', base='kg200', grao=0.08,
+         nota='instantâneo: cor desbotada e quente, sombras esverdeadas, pouco contraste',
+         luzes=0.15, calor=[1.04, 1.0, 0.9], contraste=0.78, preto=0.1, branco=0.93, sat=0.8, expo=0.3,
+         canais=[{'preto': 0.09, 'branco': 0.95}, {'preto': 0.11, 'branco': 0.93}, {'preto': 0.13, 'branco': 0.86}],
+         faixas=[(25, 8, 0.95, 16), (130, 18, 0.8, 30), (235, -12, 0.75, 32), (60, -4, 1.1, 20)], sombra=(-6, 2), luz=(2, 14)),
+    dict(id='cross100', nome='Cross 100', inspirado='cromo revelado como negativo (revelação cruzada)', base='ka100', grao=0.2,
+         nota='revelação cruzada: amarelos e cianos fortes, contraste alto, pele dourada',
+         luzes=0.2, calor=[1.0, 1.02, 0.97], contraste=1.35, preto=0.0, branco=1.0, sat=1.18, expo=0.05,
+         canais=[{'contraste': 1.45}, {'contraste': 1.38}, {'contraste': 1.0, 'preto': 0.07, 'branco': 0.92}],
+         faixas=[(130, -18, 1.2, 30), (235, -14, 1.15, 32), (20, 8, 1.05, 16)], sombra=(-10, -8), luz=(-3, 12)),
 ]
+# famílias da faixa de filmes (57): a ordem do índice segue esta lista
+FAMILIA = {'portrait400': 'cor', 'portrait160': 'cor', 'portrait800': 'cor', 'gold200': 'cor', 'daily400': 'cor', 'night1600': 'cor', 'chrome100': 'cor', 'pro400': 'cor',
+           'editorial100': 'cromo', 'vivid50': 'cromo', 'chrome64': 'cromo',
+           'cinema250': 'cinema', 'tungsten800': 'cinema',
+           'silver400': 'pb', 'silverportrait': 'pb', 'silver3200': 'pb',
+           'instant600': 'especial', 'cross100': 'especial'}
 
 if __name__ == '__main__':
     N, MIN, MAX = 33, -9.0, 7.0
     g = np.linspace(0, 1, N); b, gg, r = np.meshgrid(g, g, g, indexing='ij')
     x = 0.18 * 2.0 ** (MIN + np.stack([r, gg, b], -1).reshape(-1, 3) * (MAX - MIN))
+    so = sys.argv[1:]   # (57) ids para gerar só alguns; sem nada, todos
     for A in FILMES:
+        if so and A['id'] not in so: continue
         y, mb = base(x, A['base'])
         out = identidade(y, A)
         np.round(np.clip(out, 0, 1) * 65535).astype('<u2').tofile(os.path.join(F, A['id'] + '.bin'))
         mid = identidade(base(np.full((1, 3), 0.18), A['base'])[0], A)[0]
         an = dict(mb['analogico']); an['grao'] = A['grao']
-        meta = {'id': A['id'], 'nome': A['nome'], 'inspirado': A['inspirado'], 'cat': 'pb' if A.get('pb') else 'cor', 'nota': A['nota'],
+        if A.get('grao_tam'): an['grao_tamanho'] = A['grao_tam']
+        meta = {'id': A['id'], 'nome': A['nome'], 'inspirado': A['inspirado'], 'cat': 'pb' if A.get('pb') else 'cor', 'nota': A['nota'], 'familia': FAMILIA[A['id']],
                 'analogico': an, 'labs': ['neutro'], 'tabela': mb['tabela'], 'cinza_medio_saida': [round(float(v), 4) for v in mid]}
         if 'retrato' in mb:
             meta['retrato'] = mb['retrato']
@@ -120,4 +158,4 @@ if __name__ == '__main__':
             meta['retrato'] = {'pele_v6': round(float(np.interp(155 / 255, v, xs)), 5), 'pele_v5': round(float(np.interp(135 / 255, v, xs)), 5)}
         json.dump(meta, open(os.path.join(F, A['id'] + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         print(A['id'], 'cinza médio', meta['cinza_medio_saida'])
-    json.dump([A['id'] for A in FILMES], open(os.path.join(F, 'indice.json'), 'w'))
+    json.dump(list(FAMILIA), open(os.path.join(F, 'indice.json'), 'w'))

@@ -1,0 +1,37 @@
+{
+ "id": "instant600",
+ "nome": "Instant 600",
+ "inspirado": "Polaroid 600",
+ "cat": "cor",
+ "nota": "instantâneo: cor desbotada e quente, sombras esverdeadas, pouco contraste",
+ "familia": "especial",
+ "analogico": {
+  "grao": 0.08,
+  "grao_tamanho": 0.95,
+  "halacao": 0.04,
+  "nitidez_canal": [
+   0.67,
+   1.0,
+   1.0
+  ]
+ },
+ "labs": [
+  "neutro"
+ ],
+ "tabela": {
+  "n": 33,
+  "min": -9.0,
+  "max": 7.0,
+  "formato": "uint16le rgb, r mais rápido",
+  "motor": "pesquisa/motor (espectral, caminho escaneado)"
+ },
+ "cinza_medio_saida": [
+  0.5361,
+  0.528,
+  0.4664
+ ],
+ "retrato": {
+  "pele_v6": 0.26284,
+  "pele_v5": 0.18342
+ }
+}
