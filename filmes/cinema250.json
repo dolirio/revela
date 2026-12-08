@@ -1,0 +1,37 @@
+{
+ "id": "cinema250",
+ "nome": "Cinema 250",
+ "inspirado": "Kodak Vision3 250D",
+ "cat": "cor",
+ "nota": "cena de cinema à luz do dia: luzes macias, cor contida, sombras levemente frias",
+ "familia": "cinema",
+ "analogico": {
+  "grao": 0.2,
+  "grao_tamanho": 0.9,
+  "halacao": 0.04,
+  "nitidez_canal": [
+   0.561,
+   1.0,
+   0.818
+  ]
+ },
+ "labs": [
+  "neutro"
+ ],
+ "tabela": {
+  "n": 33,
+  "min": -9.0,
+  "max": 7.0,
+  "formato": "uint16le rgb, r mais rápido",
+  "motor": "pesquisa/motor (espectral, caminho escaneado)"
+ },
+ "cinza_medio_saida": [
+  0.4936,
+  0.4868,
+  0.4762
+ ],
+ "retrato": {
+  "pele_v6": 0.27152,
+  "pele_v5": 0.20749
+ }
+}

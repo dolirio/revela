@@ -4,6 +4,7 @@
  "inspirado": "Kodak Portra 800",
  "cat": "cor",
  "nota": "noite e interiores: cor quente e densa, sombras profundas, grão aparente",
+ "familia": "cor",
  "analogico": {
   "grao": 0.36,
   "grao_tamanho": 1.15,

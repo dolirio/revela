@@ -111,6 +111,7 @@ function montaCats() {
   fx.addEventListener('click', (e) => { if (moveu) { e.stopPropagation(); e.preventDefault(); moveu = false; } }, true);   // arrastar não escolhe filme
 }
 // o filme real que inspirou cada um (aparece em letra menor embaixo do nome, na faixa)
+const FAMILIAS = { cor: 'Cor', cromo: 'Cromo', cinema: 'Cinema', pb: 'P&B', especial: 'Especiais' };
 function montaFaixa() {
   const fx = $('faixa'); fx.innerHTML = '';
   const item = (id, nome, desenha, ref = '') => {
@@ -142,7 +143,14 @@ function montaFaixa() {
     extra('⧉', 'Importar', () => colarCodigo());
   } else {
     item('none', 'Digital', (c) => miniatura(c, null));
-    for (const f of filmes) item(f.meta.id, f.meta.nome, (c) => miniatura(c, f));
+    let fam = null;
+    for (const f of filmes) {
+      // (57) o nome da família antes do primeiro filme de cada uma: Cor, Cromo, Cinema, P&B, Especiais
+      if (f.meta.familia && f.meta.familia !== fam) {
+        fam = f.meta.familia; const r = document.createElement('div'); r.className = 'familia'; r.textContent = FAMILIAS[fam] || fam; fx.append(r);
+      }
+      item(f.meta.id, f.meta.nome, (c) => miniatura(c, f));
+    }
   }
   atualizaNota();
 }
@@ -172,13 +180,19 @@ const PARA = {
   portrait800: 'noite e interiores: festa, restaurante, casa à noite',
   gold200: 'o dia a dia: família, praia, verão, a casa numa tarde de sol',
   editorial100: 'retrato produzido: moda, estúdio, luz de janela',
-  chrome100: 'arquitetura e céu azul; cor forte ao meio-dia',
+  chrome100: 'cor densa e profunda: céu azul, arquitetura, meio-dia',
   vivid50: 'paisagem: natureza, cachoeira, pôr do sol (deixa a pele vermelha)',
   chrome64: 'rua: luz dura, sombras e cor que contam história',
   pro400: 'casamento, natureza e céu aberto: verdes e brancos leves',
   tungsten800: 'cidade à noite: neon e luz artificial',
   silver400: 'rua e documental; céus dramáticos',
   silverportrait: 'retrato em preto e branco, pele luminosa',
+  daily400: 'o dia a dia com cor de verdade: rua, viagem, amigos; verdes frescos',
+  night1600: 'pouca luz: noite, show, interiores escuros; grão marcado e cor contida',
+  cinema250: 'dia aberto com cara de cinema: cor suave e muita latitude',
+  silver3200: 'noite e show em preto e branco: grão grosso e contraste forte',
+  instant600: 'festa e casa: cor desbotada e quente, como foto instantânea',
+  cross100: 'efeito forte para moda e verão: amarelos e cianos, contraste alto',
 };
 function fichaFilme(id) {
   const f = filmes.find((x) => x.meta.id === id);

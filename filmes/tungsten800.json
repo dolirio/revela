@@ -4,6 +4,7 @@
  "inspirado": "CineStill 800T",
  "cat": "cor",
  "nota": "noite de cinema: sombras azul-petróleo, luzes laranja com halo",
+ "familia": "cinema",
  "analogico": {
   "grao": 0.32,
   "grao_tamanho": 1.15,

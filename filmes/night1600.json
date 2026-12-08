@@ -1,0 +1,37 @@
+{
+ "id": "night1600",
+ "nome": "Night 1600",
+ "inspirado": "Fujicolor Natura 1600",
+ "cat": "cor",
+ "nota": "noite fria: luz da rua esverdeada, pele neutra no flash, grão aparente",
+ "familia": "cor",
+ "analogico": {
+  "grao": 0.44,
+  "grao_tamanho": 1.25,
+  "halacao": 0.04,
+  "nitidez_canal": [
+   0.67,
+   1.0,
+   1.0
+  ]
+ },
+ "labs": [
+  "neutro"
+ ],
+ "tabela": {
+  "n": 33,
+  "min": -9.0,
+  "max": 7.0,
+  "formato": "uint16le rgb, r mais rápido",
+  "motor": "pesquisa/motor (espectral, caminho escaneado)"
+ },
+ "cinza_medio_saida": [
+  0.4931,
+  0.5142,
+  0.5194
+ ],
+ "retrato": {
+  "pele_v6": 0.24728,
+  "pele_v5": 0.19125
+ }
+}

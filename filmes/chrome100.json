@@ -1,9 +1,10 @@
 {
  "id": "chrome100",
- "nome": "Chrome 100",
+ "nome": "Deep 100",
  "inspirado": "Kodak Ektar 100",
  "cat": "cor",
  "nota": "cor densa, azul profundo, contraste firme",
+ "familia": "cor",
  "analogico": {
   "grao": 0.12,
   "grao_tamanho": 0.85,

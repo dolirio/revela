@@ -1,0 +1,37 @@
+{
+ "id": "cross100",
+ "nome": "Cross 100",
+ "inspirado": "cromo revelado como negativo (revelação cruzada)",
+ "cat": "cor",
+ "nota": "revelação cruzada: amarelos e cianos fortes, contraste alto, pele dourada",
+ "familia": "especial",
+ "analogico": {
+  "grao": 0.2,
+  "grao_tamanho": 0.8,
+  "halacao": 0.0,
+  "nitidez_canal": [
+   0.562,
+   0.84,
+   1.0
+  ]
+ },
+ "labs": [
+  "neutro"
+ ],
+ "tabela": {
+  "n": 33,
+  "min": -9.0,
+  "max": 7.0,
+  "formato": "uint16le rgb, r mais rápido",
+  "motor": "pesquisa/motor (espectral, caminho escaneado)"
+ },
+ "cinza_medio_saida": [
+  0.4853,
+  0.5021,
+  0.4512
+ ],
+ "retrato": {
+  "pele_v6": 0.24037,
+  "pele_v5": 0.19685
+ }
+}

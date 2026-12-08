@@ -1,0 +1,37 @@
+{
+ "id": "silver3200",
+ "nome": "Silver 3200",
+ "inspirado": "Ilford Delta 3200 puxado",
+ "cat": "pb",
+ "nota": "preto e branco da noite e do show: grão grande, pretos fundos, luzes que estouram",
+ "familia": "pb",
+ "analogico": {
+  "grao": 0.62,
+  "grao_tamanho": 1.7,
+  "halacao": 0.0,
+  "nitidez_canal": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "labs": [
+  "neutro"
+ ],
+ "tabela": {
+  "n": 33,
+  "min": -9.0,
+  "max": 7.0,
+  "formato": "uint16le rgb, r mais rápido",
+  "motor": "pesquisa/motor (espectral, caminho escaneado)"
+ },
+ "cinza_medio_saida": [
+  0.5402,
+  0.5402,
+  0.5402
+ ],
+ "retrato": {
+  "pele_v6": 0.21581,
+  "pele_v5": 0.17445
+ }
+}

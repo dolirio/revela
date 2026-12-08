@@ -1,0 +1,37 @@
+{
+ "id": "daily400",
+ "nome": "Daily 400",
+ "inspirado": "Fujicolor Superia 400",
+ "cat": "cor",
+ "nota": "o dia a dia dos anos 2000: verdes puxando para o ciano, contraste firme, cor contida",
+ "familia": "cor",
+ "analogico": {
+  "grao": 0.34,
+  "grao_tamanho": 1.05,
+  "halacao": 0.04,
+  "nitidez_canal": [
+   0.67,
+   1.0,
+   1.0
+  ]
+ },
+ "labs": [
+  "neutro"
+ ],
+ "tabela": {
+  "n": 33,
+  "min": -9.0,
+  "max": 7.0,
+  "formato": "uint16le rgb, r mais rápido",
+  "motor": "pesquisa/motor (espectral, caminho escaneado)"
+ },
+ "cinza_medio_saida": [
+  0.5231,
+  0.5285,
+  0.5222
+ ],
+ "retrato": {
+  "pele_v6": 0.22582,
+  "pele_v5": 0.18129
+ }
+}
